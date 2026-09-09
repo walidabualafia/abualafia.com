@@ -1,11 +1,11 @@
 /* Architecture explorer. Evidence is read from the portfolio, never invented telemetry. */
 const Stack = (() => {
     const layers = {
-        compute: { source: '.metrics-grid', route: 'experience/job-ce2', label: 'explore experience', stage: '01 / allocate compute' },
-        storage: { source: '#evidence-storage', route: 'experience/job-ce2', label: 'explore experience', stage: '02 / move the data' },
-        orchestration: { source: '#project-ondemand-multi-cluster .service-desc', route: 'projects/project-ondemand-multi-cluster', label: 'explore project', stage: '03 / schedule the workload' },
-        models: { source: '#project-alphafold-api .service-desc', route: 'projects/project-alphafold-api', label: 'explore project', stage: '04 / run the model' },
-        tools: { source: '#project-mlops-toolkit .service-desc', route: 'projects/project-mlops-toolkit', label: 'explore project', stage: '05 / put it in someone’s hands' },
+        compute: { source: '.metrics-grid', route: 'experience/job-ce2', label: 'Explore experience', stage: '01 / allocate compute' },
+        storage: { source: '#evidence-storage', route: 'experience/job-ce2', label: 'Explore experience', stage: '02 / move the data' },
+        orchestration: { source: '#project-ondemand-multi-cluster .service-desc', route: 'projects/project-ondemand-multi-cluster', label: 'Explore project', stage: '03 / schedule the workload' },
+        models: { source: '#project-alphafold-api .service-desc', route: 'projects/project-alphafold-api', label: 'Explore project', stage: '04 / run the model' },
+        tools: { source: '#project-mlops-toolkit .service-desc', route: 'projects/project-mlops-toolkit', label: 'Explore project', stage: '05 / put it in someone’s hands' },
     };
     let timer = null;
     let tracing = false;
@@ -36,13 +36,13 @@ const Stack = (() => {
         clearTimeout(timer);
         timer = null;
         tracing = false;
-        if (traceButton) traceButton.innerHTML = '<span aria-hidden="true">▶</span> trace a workload';
+        if (traceButton) traceButton.innerHTML = '<span aria-hidden="true">▶</span> Trace a workload';
         if (clear && playback) playback.textContent = '';
     }
     function trace() {
         if (tracing) { stop(); return; }
         tracing = true;
-        traceButton.innerHTML = '<span aria-hidden="true">■</span> stop trace';
+        traceButton.innerHTML = '<span aria-hidden="true">■</span> Stop trace';
         const keys = Object.keys(layers);
         if (motion.matches) {
             select('tools');

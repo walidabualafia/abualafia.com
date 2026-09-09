@@ -27,7 +27,6 @@ const Router = (() => {
             else link.removeAttribute('aria-current');
         });
         document.getElementById('mobile-more-btn').classList.toggle('active', ['research', 'projects', 'contact'].includes(page));
-        document.getElementById('breadcrumb-text').textContent = pageTitles[page];
         document.title = `walid abu al-afia / ${pageTitles[page]}`;
         closeMore();
         if (!initial) Dialogs.close();
@@ -46,14 +45,6 @@ const Router = (() => {
 
     function init() {
         window.addEventListener('hashchange', () => handleHash());
-        const sidebar = document.getElementById('sidebar');
-        const toggle = document.getElementById('sidebar-toggle');
-        if (window.matchMedia('(max-width: 1180px)').matches) sidebar.classList.remove('expanded');
-        toggle.setAttribute('aria-expanded', String(sidebar.classList.contains('expanded')));
-        toggle.addEventListener('click', () => {
-            const expanded = sidebar.classList.toggle('expanded');
-            toggle.setAttribute('aria-expanded', String(expanded));
-        });
         const button = document.getElementById('mobile-more-btn');
         const menu = document.getElementById('mobile-more-menu');
         button.addEventListener('click', () => {

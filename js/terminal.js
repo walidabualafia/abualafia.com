@@ -72,13 +72,127 @@ const Terminal = (() => {
         return p;
     }
 
+    // Parse quotes and escaped spaces without evaluating JavaScript or shell code.
+    function shellWords(text = '') {
+        const words = []; let word = '', quote = null, started = false;
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+            if (char === '\\' && quote !== "'") {
+                if (i + 1 >= text.length) throw new Error('unexpected end of line after backslash');
+                if (quote === '"' && !['$', '`', '"', '\\'].includes(text[i + 1])) word += '\\';
+                word += text[++i]; started = true;
+            } else if (char === quote) { quote = null; started = true; }
+            else if (!quote && (char === '"' || char === "'")) { quote = char; started = true; }
+            else if (!quote && /\s/.test(char)) {
+                if (started) words.push(word);
+                word = ''; started = false;
+            } else { word += char; started = true; }
+        }
+        if (quote) throw new Error('unexpected end of line: unclosed quote');
+        if (started) words.push(word);
+        return words;
+    }
     function parseArgs(argString) {
-        const raw = (argString || '').trim();
-        if (!raw) return { flags: new Set(), paths: [] };
-        const parts = raw.split(/\s+/);
-        const flags = new Set(parts.filter(p => p.startsWith('-')));
-        const paths = parts.filter(p => !p.startsWith('-'));
+        const flags = new Set(), paths = []; let positional = false;
+        for (const token of shellWords(argString)) {
+            if (token === '--' && !positional) { positional = true; continue; }
+            if (!positional && token.startsWith('-') && token !== '-') {
+                if (token.startsWith('--')) flags.add(token);
+                else for (const flag of token.slice(1)) flags.add('-' + flag);
+            } else paths.push(token);
+        }
         return { flags, paths };
+    }
+    function fileContent(path) {
+        const pages = { 'about.txt': 'about', 'experience.txt': 'experience', 'skills.txt': 'skills', 'education.log': 'education' };
+        if (path.startsWith(HOME + '/') && pages[path.slice(HOME.length + 1)]) return portfolioDocument(pages[path.slice(HOME.length + 1)]);
+        if (path === HOME + '/contact.vcf') {
+            const vcard = value => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, '\\$&');
+            const email = document.querySelector('.net-interface[href^="mailto:"]')?.getAttribute('href').slice(7) || '';
+            return ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + vcard(readText('.artifact-info h4')),
+                'TITLE:' + vcard(readText('#profile .identity-title')), 'ORG:' + vcard(readText('#profile .identity-org')),
+                'EMAIL;TYPE=INTERNET:' + email, 'URL:https://abualafia.com/', 'END:VCARD'].join('\n');
+        }
+        if (path === '/proc/uptime') return `${sessionSeconds().toFixed(2)} ${(sessionSeconds() * 29.8).toFixed(2)}`;
+        return fsGet(path)?.content || '';
+    }
+    function lsOutput(args) {
+        const { flags, paths } = parseArgs(args);
+        if (flags.has('--help')) return screenOutput('Usage: ls [-aAlh1F] [--] [file ...]\n\n  -a  include . and ..       -A  include hidden entries\n  -l  long listing          -h  human-readable sizes with -l\n  -1  one entry per line     -F  append / to directories\n\nThis shell exposes a read-only simulated filesystem.', 'ls help');
+        for (const flag of flags) if (!['-a', '-A', '-l', '-h', '-1', '-F'].includes(flag)) return commandError('ls', `invalid option '${flag}'; try ls --help`);
+        const targets = paths.length ? paths : ['.'];
+        const output = targets.map(targetArg => {
+            const target = resolvePath(targetArg), node = fsGet(target);
+            if (!hasPermission(target)) return `ls: cannot open directory '${targetArg}': Permission denied`;
+            if (!node) return `ls: cannot access '${targetArg}': No such file or directory`;
+            let names = node.type === 'dir' ? node.children.filter(name => flags.has('-a') || flags.has('-A') || !name.startsWith('.')).slice().sort() : [target.split('/').pop()];
+            if (flags.has('-a') && node.type === 'dir') names.unshift('.', '..');
+            const entries = names.map(name => {
+                const path = node.type === 'file' ? target : resolvePath(target + '/' + name);
+                const child = fsGet(path), directory = child?.type === 'dir';
+                let display = /\s/.test(name) ? `'${name}'` : name;
+                if (flags.has('-F') && directory) display += '/';
+                if (!flags.has('-l')) return display;
+                const rawSize = child?.size ?? (directory ? 4096 : new TextEncoder().encode(fileContent(path)).length);
+                const size = flags.has('-h') && rawSize >= 1024 ? `${(rawSize / 1024).toFixed(1)}K` : String(rawSize);
+                const owner = path === HOME || path.startsWith(HOME + '/') ? 'visitor' : 'root';
+                const mode = child?.mode || (directory ? 'drwxr-xr-x' : '-rw-r--r--');
+                return `${mode} ${directory ? '2' : '1'} ${owner.padEnd(7)} ${owner.padEnd(7)} ${size.padStart(7)} Sep  9 12:00 ${display}`;
+            });
+            const listing = flags.has('-l') || flags.has('-1') ? entries.join('\n') : columns(entries, 3, Math.max(18, ...entries.map(item => item.length + 3)));
+            const title = targets.length > 1 ? targetArg + ':\n' : '';
+            return title + listing;
+        });
+        return screenOutput(output.join('\n\n'), 'ls');
+    }
+    function catOutput(args) {
+        const { flags, paths } = parseArgs(args);
+        if (flags.has('--help')) return screenOutput('Usage: cat [-n] [--] file ...\n\n  -n  number output lines\n\nReads files from the simulated filesystem; stdin is not supported.', 'cat help');
+        for (const flag of flags) if (flag !== '-n') return commandError('cat', `unsupported option '${flag}'; try cat --help`);
+        if (!paths.length) return commandError('cat', 'missing file operand; this shell does not stream stdin');
+        let lineNumber = 0;
+        return paths.map(targetArg => {
+            const target = resolvePath(targetArg), node = fsGet(target);
+            if (!hasPermission(target) || node?.mode === '----------') return commandError('cat', `${targetArg}: Permission denied`);
+            if (!node) return commandError('cat', `${targetArg}: No such file or directory`);
+            if (node.type !== 'file') return commandError('cat', `${targetArg}: Is a directory`);
+            if (target === HOME + '/resume.pdf') return '<span class="term-muted">Binary PDF. </span><a href="abualafia-curriculum-vitae.pdf" download>Download CV</a>';
+            if (node.binary) return commandError('cat', `${targetArg}: binary preview unavailable in this simulated shell`);
+            let text = fileContent(target);
+            if (flags.has('-n')) text = text.split('\n').map(line => `${String(++lineNumber).padStart(6)}  ${line}`).join('\n');
+            return screenOutput(text, `cat ${targetArg}`);
+        }).join('');
+    }
+    function unameOutput(args) {
+        const { flags, paths } = parseArgs(args);
+        const values = new Map([['-s', 'Linux'], ['-n', sampleHost.name], ['-r', sampleHost.kernel],
+            ['-v', '#53-Ubuntu SMP PREEMPT_DYNAMIC'], ['-m', 'x86_64'], ['-p', 'x86_64'], ['-i', 'x86_64'], ['-o', 'GNU/Linux']]);
+        if (flags.has('--help')) return screenOutput('Usage: uname [-asnrvmpio]\n\nPrint selected system information for the simulated workstation.', 'uname help');
+        if (paths.length) return commandError('uname', 'extra operand');
+        for (const flag of flags) if (flag !== '-a' && !values.has(flag)) return commandError('uname', `invalid option '${flag}'`);
+        if (!flags.size) flags.add('-s');
+        return screenOutput([...values].filter(([flag]) => flags.has('-a') || flags.has(flag)).map(([, value]) => value).join(' '), 'uname', 'Simulated workstation');
+    }
+    function uptimeOutput(args) {
+        if (args === '--help') return screenOutput('Usage: uptime [-p]\n\n  -p  show uptime in a readable format\n\nUptime follows this browser session; load averages are illustrative.', 'uptime help');
+        if (args && args !== '-p' && args !== '--pretty') return commandError('uptime', 'unsupported option; try uptime --help');
+        const clock = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        const elapsed = sessionSeconds();
+        const time = elapsed >= 3600 ? `${Math.floor(elapsed / 3600)}:${String(Math.floor(elapsed / 60) % 60).padStart(2, '0')}` : `${Math.floor(elapsed / 60)} min`;
+        return screenOutput(args ? 'up ' + uptimeText() : ` ${clock} up ${time},  1 user,  load average: ${sampleHost.load.replaceAll(' ', ', ')}`, 'uptime', 'Simulated workstation · uptime follows this browser session');
+    }
+    function dateOutput(args) {
+        if (args === '--help') return screenOutput('Usage: date [-u] [+FORMAT]\n\nSupports %Y %m %d %H %M %S %a %b %Z %F %T %% (read-only).', 'date help');
+        const words = shellWords(args);
+        const utc = words.includes('-u') || words.includes('--utc');
+        const formats = words.filter(word => !['-u', '--utc'].includes(word));
+        if (formats.length > 1 || (formats[0] && !formats[0].startsWith('+'))) return commandError('date', 'unsupported argument; try date --help');
+        const now = new Date(), zone = utc ? 'UTC' : Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZoneName: 'short', weekday: 'short' }).formatToParts(now).map(part => [part.type, part.value]));
+        const month = new Intl.DateTimeFormat('en-US', { timeZone: zone, month: 'short' }).format(now);
+        const values = { Y: parts.year, m: parts.month, d: parts.day, H: parts.hour, M: parts.minute, S: parts.second, a: parts.weekday, b: month, Z: parts.timeZoneName, F: `${parts.year}-${parts.month}-${parts.day}`, T: `${parts.hour}:${parts.minute}:${parts.second}`, '%': '%' };
+        const pattern = formats[0]?.slice(1) || '%a %b %d %T %Z %Y';
+        return escapeHtml(pattern.replace(/%([A-Za-z%])/g, (match, key) => values[key] ?? match));
     }
 
     function setCwd(path) {
@@ -132,15 +246,15 @@ const Terminal = (() => {
         ].join('\n'));
 
         fsFile('/etc/issue', 'Ubuntu 24.04.1 LTS \\n \\l');
-        fsFile('/etc/hostname', 'walid-cluster');
+        fsFile('/etc/hostname', sampleHost.name);
         fsFile('/etc/hosts', [
-            '127.0.0.1\\tlocalhost',
-            '127.0.1.1\\twalid-cluster',
+            '127.0.0.1\tlocalhost',
+            '127.0.1.1\tcluster',
             '',
             '# The following lines are desirable for IPv6 capable hosts',
-            '::1\\tlocalhost ip6-localhost ip6-loopback',
-            'ff02::1\\tip6-allnodes',
-            'ff02::2\\tip6-allrouters',
+            '::1\tlocalhost ip6-localhost ip6-loopback',
+            'ff02::1\tip6-allnodes',
+            'ff02::2\tip6-allrouters',
         ].join('\n'));
 
         fsFile('/etc/resolv.conf', [
@@ -162,14 +276,14 @@ const Terminal = (() => {
         fsFile('/etc/group', [
             'root:x:0:',
             'adm:x:4:syslog,visitor',
-            'sudo:x:27:visitor',
+            'sudo:x:27:',
             'grafana:x:472:',
             'prometheus:x:65534:',
             'users:x:100:visitor',
         ].join('\n'));
 
         // Use the existing MOTD text (keeps consistency)
-        fsFile('/etc/motd', commands['cat /etc/motd']());
+        fsFile('/etc/motd', 'Welcome to the portfolio shell.\nThis is a simulated research workstation. Type help to explore.');
 
         fsFile('/etc/profile', [
             '# /etc/profile: system-wide .profile file for the Bourne shell (sh(1))',
@@ -303,6 +417,49 @@ const Terminal = (() => {
         fsDir(HOME + '/projects', [...document.querySelectorAll('.service-name')].map(node => node.textContent + '.txt'));
         document.querySelectorAll('.service-card').forEach(card => fsFile(HOME + '/projects/' + card.querySelector('.service-name').textContent + '.txt', portfolioText('#' + card.id)));
 
+        // Fill out every advertised directory/file so ls, cd and cat agree.
+        ['/lib', '/run/lock', '/run/systemd', '/usr/share', '/usr/local/bin', '/usr/local/share',
+            '/var/cache', '/var/spool', '/var/tmp', '/var/lib/dpkg', '/var/lib/systemd'].forEach(path => fsDir(path));
+        fsFile('/proc/version', `Linux version ${sampleHost.kernel} (buildd@portfolio) #53-Ubuntu SMP PREEMPT_DYNAMIC`);
+        fsFile('/proc/uptime', '');
+        fsFile('/proc/meminfo', [
+            `MemTotal:       ${String(sampleHost.memory * 1024).padStart(12)} kB`,
+            `MemFree:        ${String((sampleHost.memory - sampleHost.usedMemory) * 1024).padStart(12)} kB`,
+            `MemAvailable:   ${String((sampleHost.memory - sampleHost.usedMemory) * 1024).padStart(12)} kB`,
+            `SwapTotal:      ${String(sampleHost.swap * 1024).padStart(12)} kB`,
+            'SwapFree:            8388608 kB',
+        ].join('\n'));
+        fsFile('/proc/cpuinfo', Array.from({ length: sampleHost.cpus }, (_, i) =>
+            `processor\t: ${i}\nvendor_id\t: AuthenticAMD\nmodel name\t: ${sampleHost.cpu} 16-Core Processor\n` +
+            `cpu MHz\t\t: 3000.000\nphysical id\t: 0\nsiblings\t: 32\ncore id\t\t: ${i % 16}\ncpu cores\t: 16` +
+            `\nflags\t\t: fpu sse sse2 avx avx2`).join('\n\n'));
+        fsFile('/etc/shadow', ''); fsGet('/etc/shadow').mode = '----------';
+        fsFile(HOME + '/.bashrc', '# Portfolio shell configuration (simulated)\nexport EDITOR=vim\n');
+        fsGet(HOME).children.push('.bashrc');
+        fsGet('/etc/passwd').content += '\nwalid:x:1001:1001:Walid Abu Al-Afia:/home/walid:/bin/bash\nslurm:x:64030:64030:Slurm:/var/lib/slurm:/usr/sbin/nologin';
+        fsDir('/home/walid', []); fsGet('/home').children.push('walid');
+        fsDir('/apps', ['modulefiles']); fsGet('/').children.push('apps');
+        fsDir('/apps/modulefiles', ['Core', 'Research']);
+        ['Core', 'Research'].forEach(group => fsDir('/apps/modulefiles/' + group));
+        moduleCatalog.forEach(([group, fullName]) => {
+            const [name, version] = fullName.split('/');
+            const parent = '/apps/modulefiles/' + group;
+            if (!fsExists(parent + '/' + name)) {
+                fsDir(parent + '/' + name); fsGet(parent).children.push(name);
+            }
+            fsGet(parent + '/' + name).children.push(version + '.lua');
+            fsFile(parent + '/' + name + '/' + version + '.lua', `-- Illustrative portfolio modulefile\nwhatis("${fullName}")\nprepend_path("PATH", "/apps/${fullName}/bin")`);
+        });
+        ['/bin', '/usr/bin', '/boot', '/dev'].forEach(parent => {
+            fsGet(parent).children.forEach(name => {
+                if (fsExists(parent + '/' + name)) return;
+                fsFile(parent + '/' + name, '');
+                fsGet(parent + '/' + name).binary = !['null', 'zero'].includes(name);
+                fsGet(parent + '/' + name).mode = parent === '/dev' ? 'crw-rw-rw-' : '-rwxr-xr-x';
+            });
+        });
+        fsGet(HOME + '/resume.pdf').size = 97759;
+
         // Treasure hunt (dotfiles + small trail of hints)
         fsFile('/etc/.cluster_vault', [
             '# vault: do not commit real secrets here',
@@ -377,7 +534,7 @@ const Terminal = (() => {
         const isQueue = command === 'squeue';
         let rows = isQueue ? sampleJobs : samplePartitions;
         let noHeader = false;
-        const tokens = args ? args.split(/\s+/) : [];
+        const tokens = shellWords(args);
         for (let i = 0; i < tokens.length; i++) {
             const [flag, inlineValue] = tokens[i].split('=');
             if (flag === '--help') {
@@ -440,6 +597,264 @@ const Terminal = (() => {
         return snapshotOutput(lines.join('\n'), 'nvidia-smi · gpu01');
     }
 
+    // One explicitly fictional workstation backs system information and /proc.
+    const sampleHost = {
+        name: 'cluster', os: 'Ubuntu 24.04.1 LTS', kernel: '6.8.0-52-generic',
+        cpu: 'AMD EPYC 7313', cpus: 32, gpu: 'NVIDIA A100-SXM4-80GB',
+        memory: 262144, usedMemory: 48234, swap: 8192, load: '2.41 2.09 1.83',
+    };
+    const shellStarted = performance.now();
+    const sessionSeconds = () => Math.floor((performance.now() - shellStarted) / 1000);
+    function uptimeText() {
+        const seconds = sessionSeconds();
+        const days = Math.floor(seconds / 86400);
+        const hours = Math.floor(seconds / 3600) % 24;
+        const minutes = Math.floor(seconds / 60) % 60;
+        return [days && `${days} days`, hours && `${hours} hours`, `${minutes} mins`].filter(Boolean).join(', ');
+    }
+    function readText(selector, root = document) {
+        return root.querySelector(selector)?.textContent.trim().replace(/\s+/g, ' ') || '';
+    }
+    function wrapText(text, width = 78, indent = '') {
+        const lines = []; let line = indent;
+        for (const word of text.split(/\s+/)) {
+            if (line.length > indent.length && line.length + word.length + 1 > width) {
+                lines.push(line); line = indent;
+            }
+            line += (line.length > indent.length ? ' ' : '') + word;
+        }
+        if (line.trim()) lines.push(line);
+        return lines.join('\n');
+    }
+    function sectionTitle(text) { return `${text}\n${'─'.repeat(Math.min(78, text.length))}`; }
+    function screenOutput(text, label, note = '', formatLine = escapeHtml) {
+        const caption = note ? `<div class="term-snapshot-note">${escapeHtml(note)}</div>` : '';
+        const content = text.split('\n').map(formatLine).join('\n');
+        return `${caption}<pre class="term-screen" tabindex="0" role="region" aria-label="${escapeHtml(label)}">${content}</pre>`;
+    }
+    function commandError(command, message) {
+        return `<span class="term-error">${escapeHtml(command + ': ' + message)}</span>`;
+    }
+    function portfolioDocument(page) {
+        const root = document.querySelector('#dashboard-' + page);
+        if (page === 'about') {
+            return [sectionTitle(readText('#profile .identity-name')), readText('#profile .hero-statement'), '',
+                readText('#profile .identity-title'), readText('#profile .identity-org'), '',
+                wrapText(readText('#profile .identity-subtitle')), wrapText(readText('#profile .hero-location'))].join('\n');
+        }
+        if (page === 'experience') {
+            return [...root.querySelectorAll('.squeue-row')].map(row => {
+                const detail = document.getElementById(row.dataset.job);
+                return [sectionTitle(readText('.sq-name', row)), readText('.sq-partition', row),
+                    `${readText('.sq-time', row)}  |  ${readText('.sq-state', row)}`, '',
+                    ...[...detail.querySelectorAll('li')].map(li => wrapText('• ' + li.textContent.trim(), 78, '  '))].join('\n');
+            }).join('\n\n');
+        }
+        if (page === 'projects') {
+            return [...root.querySelectorAll('.service-card')].map(card => [
+                sectionTitle(readText('.service-name', card)), readText('.service-status', card), '',
+                wrapText(readText('.service-desc', card)), '',
+                'Stack: ' + [...card.querySelectorAll('.service-tags span')].map(tag => tag.textContent).join(' · '),
+            ].join('\n')).join('\n\n');
+        }
+        if (page === 'skills') {
+            const groups = [...root.querySelectorAll('.module-group')].map(group => [
+                sectionTitle(readText('.module-group-title', group)),
+                wrapText([...group.querySelectorAll('.module-items span')].map(tag => tag.textContent).join(' · ')),
+            ].join('\n'));
+            groups.push(sectionTitle('Languages') + '\n' + [...root.querySelectorAll('.interface-row')].map(row =>
+                `${readText('.if-name', row).padEnd(12)} ${readText('.if-desc', row)}`).join('\n'));
+            groups.push(sectionTitle('Certification') + '\n' + [readText('.cert-info h4', root), readText('.cert-info p', root), readText('.cert-year', root)].join('\n'));
+            groups.push(sectionTitle('Focus areas') + '\n' + wrapText([...root.querySelectorAll('.focus-tag')].map(tag => tag.textContent).join(' · ')));
+            return groups.join('\n\n');
+        }
+        if (page === 'education') {
+            const lines = [...root.querySelectorAll('.syslog-entry')].map(row => {
+                const date = readText('.syslog-time', row);
+                return (date ? '\n' : '') + wrapText((date ? date + '  |  ' : '') + readText('.syslog-msg', row));
+            });
+            const courses = [...root.querySelectorAll('.module-group')].map(group =>
+                readText('.module-group-title', group) + '\n' + wrapText([...group.querySelectorAll('.module-items span')].map(tag => tag.textContent).join(' · ')));
+            return [sectionTitle('Education'), ...lines, '', sectionTitle('Selected coursework'), courses.join('\n\n'), '', sectionTitle('Awards & honors'),
+                ...[...root.querySelectorAll('.award-item')].map(item => wrapText(item.textContent.trim()))].join('\n');
+        }
+        if (page === 'research') {
+            const abstract = root.querySelector('.pub-abstract').cloneNode(true);
+            abstract.querySelector('.pub-abstract-label')?.remove();
+            return [wrapText(readText('.pub-title', root)), '─'.repeat(78), readText('.pub-venue', root), '',
+                wrapText(readText('.pub-authors', root)), '', sectionTitle('Abstract'), wrapText(abstract.textContent.trim()), '',
+                readText('.pub-doi', root), readText('.pub-pages', root),
+                root.querySelector('.pub-link').href, '', sectionTitle('Research interests'),
+                wrapText([...root.querySelectorAll('.focus-tag')].map(tag => tag.textContent).join(' · '))].join('\n');
+        }
+        if (page === 'contact') {
+            return [sectionTitle(readText('#profile .identity-name')), '',
+                ...[...root.querySelectorAll('.net-interface')].map(link => `${readText('.net-if-name', link).padEnd(12)} ${link.getAttribute('href').replace(/^mailto:/, '')}`), '',
+                readText('.location-primary', root), readText('.location-secondary', root), readText('.location-origin', root), '',
+                'CV: run resume to download the PDF.'].join('\n');
+        }
+        return '';
+    }
+
+    // Illustrative Lmod catalog: versions are examples, not a production inventory.
+    // Layout and marker semantics: https://lmod.readthedocs.io/en/latest/010_user.html
+    const moduleCatalog = [
+        ['Core', 'gcc/11.4.0'], ['Core', 'gcc/12.3.0', true],
+        ['Core', 'python/3.11.8'], ['Core', 'python/3.12.2', true],
+        ['Core', 'rust/1.76.0'], ['Core', 'go/1.22.1'], ['Core', 'java/21.0.2'],
+        ['Core', 'r/4.3.2'], ['Core', 'ruby/3.3.0'], ['Core', 'cuda/12.4'],
+        ['Core', 'openmpi/4.1.6'], ['Core', 'apptainer/1.3.1'], ['Core', 'cmake/3.28.3'],
+        ['Research', 'pytorch/2.2.1'], ['Research', 'jupyterlab/4.1.2'],
+        ['Research', 'alphafold/2.3.2'], ['Research', 'cryosparc/4.4.1'],
+        ['Research', 'mlops-toolkit/site'], ['Research', 'ondemand/3.1.0'],
+    ];
+    const loadedModules = new Set(['gcc/12.3.0', 'python/3.11.8']);
+    function columns(items, count = 3, width = 26) {
+        const lines = [], height = Math.ceil(items.length / count);
+        for (let row = 0; row < height; row++) {
+            lines.push(Array.from({ length: count }, (_, col) => (items[col * height + row] || '').padEnd(width)).join('').trimEnd());
+        }
+        return lines.join('\n');
+    }
+    function moduleOutput(args) {
+        const tokens = shellWords(args);
+        const terse = tokens.includes('-t') || tokens.includes('--terse');
+        const words = tokens.filter(word => !['-t', '--terse'].includes(word));
+        const action = words.shift() || 'help';
+        if (['help', '--help', '-h'].includes(action)) {
+            return screenOutput('Usage: module [options] subcommand [args ...]\n\n' +
+                '  avail [name]       List available modulefiles; optionally filter by name\n' +
+                '  list               List currently loaded modules\n' +
+                '  load name [...]    Load a module (default version when omitted)\n' +
+                '  unload name [...]  Unload a module\n' +
+                '  purge              Unload all modules\n' +
+                '  -t, --terse        One module per line for avail and list\n\n' +
+                'Module state is simulated for this browser session.\n' +
+                'Try "module load cuda", then "module list".', 'module help');
+        }
+        if (action === 'avail' || action === 'av') {
+            if (words.some(word => word.startsWith('-'))) return commandError('module', 'unsupported option; try module help');
+            const matches = moduleCatalog.filter(([, name]) => words.every(word => name.includes(word)));
+            if (!matches.length) return screenOutput('No module(s) or extension(s) found!', 'module avail', 'Simulated module environment · versions are illustrative');
+            if (terse) return screenOutput(matches.map(([, name]) => name).join('\n'), 'module avail', 'Simulated module environment');
+            const sections = ['Core', 'Research'].map(group => {
+                const entries = matches.filter(([g]) => g === group).map(([, name, defaultVersion]) => {
+                    const markers = [defaultVersion && 'D', loadedModules.has(name) && 'L'].filter(Boolean);
+                    return name + (markers.length ? ` (${markers.join(',')})` : '');
+                });
+                return entries.length ? `------------------ /apps/modulefiles/${group} ------------------\n${columns(entries)}` : '';
+            }).filter(Boolean);
+            return screenOutput(sections.join('\n\n') + '\n\nWhere:\n  D: Default Module    L: Module is loaded\n\nUse "module load <name>" to load a module.', 'module avail', 'Simulated module environment · versions are illustrative');
+        }
+        if (action === 'list') {
+            if (words.length) return commandError('module', 'list takes no arguments; try module help');
+            const entries = [...loadedModules];
+            return screenOutput(entries.length ? (terse ? entries.join('\n') : 'Currently Loaded Modules:\n' + columns(entries.map((name, i) => ` ${i + 1}) ${name}`), 2, 34)) : 'No modules loaded', 'module list', 'Simulated module environment');
+        }
+        if (action === 'purge') {
+            if (words.length) return commandError('module', 'purge takes no arguments');
+            loadedModules.clear(); return '';
+        }
+        if (action === 'load' || action === 'unload') {
+            if (!words.length) return commandError('module', `${action} requires a module name`);
+            const resolved = [];
+            for (const spec of words) {
+                const candidates = moduleCatalog.filter(([, name]) => name === spec || name.split('/')[0] === spec);
+                const selected = candidates.find(([, , defaultVersion]) => defaultVersion) || candidates.at(-1);
+                if (!selected) return commandError('Lmod', `The following module(s) are unknown: "${spec}"`);
+                resolved.push(selected[1]);
+            }
+            for (let i = 0; i < resolved.length; i++) {
+                const name = resolved[i];
+                for (const loaded of loadedModules) {
+                    if (loaded === words[i] || (!words[i].includes('/') && loaded.split('/')[0] === words[i]) ||
+                        (action === 'load' && loaded.split('/')[0] === name.split('/')[0])) loadedModules.delete(loaded);
+                }
+                if (action === 'load') loadedModules.add(name);
+            }
+            return '';
+        }
+        return commandError('module', `unknown subcommand '${action}'; try module help`);
+    }
+
+    function neofetchOutput(args) {
+        if (args === '--help') return screenOutput('Usage: neofetch [--off]\n\n  --off    Hide the ASCII logo\n\nCustom portfolio configuration; workstation values are simulated.', 'neofetch help');
+        if (args && args !== '--off') return commandError('neofetch', 'unsupported option; try neofetch --help');
+        // A custom ASCII logo is supported by Neofetch; fields follow its normal layout.
+        const logo = [
+            '                         ',
+            '  __      __             ',
+            '  \\ \\    / /             ',
+            '   \\ \\/\\/ /              ',
+            '    \\_/\\_/               ',
+            '                         ',
+            '  walid / infrastructure  ',
+        ];
+        const details = [
+            ['OS', `${sampleHost.os} x86_64`], ['Host', `${sampleHost.name} (research sandbox)`],
+            ['Kernel', sampleHost.kernel], ['Uptime', uptimeText()], ['Packages', '1842 (dpkg)'],
+            ['Shell', 'bash 5.2.21'], ['Terminal', 'portfolio shell'],
+            ['CPU', `${sampleHost.cpu} (${sampleHost.cpus}) @ 3.000GHz`],
+            ['GPU', `2 × ${sampleHost.gpu}`], ['Memory', `${sampleHost.usedMemory}MiB / ${sampleHost.memory}MiB`],
+            ['', ''], ['Name', readText('#profile .identity-name')],
+            ['Role', readText('#profile .identity-title')], ['Org', readText('#profile .identity-org')],
+            ['Location', readText('.location-primary')], ['Focus', 'HPC · MLOps · AI infrastructure'],
+            ['Study', readText('.overview-details .role-row:last-child .role-name') + ' · ' + readText('.overview-details .role-row:last-child .role-org')],
+        ];
+        const info = [`visitor@${sampleHost.name}`, '─'.repeat(8 + sampleHost.name.length), ...details.map(([key, value]) => key ? `${key}: ${value}` : '')];
+        const logoWidth = 29;
+        const lines = info.map((line, i) => (args === '--off' ? '' : (logo[i] || '').padEnd(logoWidth)) + line);
+        return screenOutput(lines.join('\n'), 'neofetch', 'Simulated workstation · profile fields are from this portfolio', (line, index) => {
+            const left = args === '--off' ? '' : `<span class="term-success" aria-hidden="true">${escapeHtml(line.slice(0, logoWidth))}</span>`;
+            const value = args === '--off' ? line : line.slice(logoWidth);
+            const colon = value.indexOf(':');
+            const formatted = colon > 0 ? `<span class="term-info">${escapeHtml(value.slice(0, colon + 1))}</span>${escapeHtml(value.slice(colon + 1))}` : escapeHtml(value);
+            return left + (index < 2 ? `<span class="term-success">${formatted}</span>` : formatted);
+        });
+    }
+
+    // Static process sample: ordinary executables performing portfolio-related work.
+    const sampleProcesses = [
+        [28419, 'walid', 20, 0, '18.2G', '8234M', '412M', 'R', 122.8, 3.1, '12:34.56', 'python -m mlops_toolkit.train'],
+        [28420, 'walid', 20, 0, '16.4G', '6144M', '384M', 'R', 56.4, 2.3, '08:21.09', 'python alphafold_api.py'],
+        [29103, 'walid', 20, 0, '12.6G', '4096M', '256M', 'S', 21.7, 1.6, '04:12.73', 'cryosparc_master'],
+        [30122, 'walid', 20, 0, '1024M', '256M', '18M', 'R', 10.1, 0.1, '02:48.19', 'rsync -a /data/cryo-em/ /imaging/'],
+        [812, 'prometheus', 20, 0, '3240M', '1024M', '32M', 'S', 2.2, 0.4, '01:36.44', 'prometheus --config.file=/etc/prometheus/prometheus.yml'],
+        [30130, 'walid', 20, 0, '2048M', '512M', '64M', 'S', 1.8, 0.2, '00:42.18', 'jupyter-lab --no-browser'],
+        [833, 'grafana', 20, 0, '1744M', '384M', '24M', 'S', 0.9, 0.1, '00:18.92', 'grafana server'],
+        [31842, 'visitor', 20, 0, '124M', '8120K', '4096K', 'R', 0.5, 0.0, '00:00.31', 'htop'],
+        [901, 'slurm', 20, 0, '256M', '64M', '12M', 'S', 0.2, 0.0, '00:08.14', 'slurmctld -D'],
+        [31001, 'visitor', 20, 0, '9216K', '5120K', '3328K', 'S', 0.0, 0.0, '00:00.02', '-bash'],
+    ];
+    function htopOutput(args) {
+        const tokens = shellWords(args); let rows = [...sampleProcesses];
+        for (let i = 0; i < tokens.length; i++) {
+            const [flag, inline] = tokens[i].split('=');
+            if (['--help', '-h'].includes(flag)) return screenOutput('Usage: htop [-u user] [-p pid[,pid...]]\n\n  -u, --user    Show a user’s processes\n  -p, --pid     Show selected process IDs\n\nThis portfolio renders a static snapshot, not an interactive process manager.', 'htop help');
+            if (!['-u', '--user', '-p', '--pid'].includes(flag)) return commandError('htop', `unsupported option '${flag}'; try htop --help`);
+            const value = inline ?? tokens[++i];
+            if (!value || value.startsWith('-')) return commandError('htop', `option ${flag} requires an argument`);
+            const isUser = flag === '-u' || flag === '--user';
+            if (!isUser && !/^\d+(,\d+)*$/.test(value)) return commandError('htop', 'invalid PID list');
+            rows = rows.filter(row => value.split(',').includes(String(row[isUser ? 1 : 0])));
+        }
+        const meter = (label, filled, value) => `${label.padStart(3)}[${('|'.repeat(filled)).padEnd(18)}${value.padStart(12)}]`;
+        const lines = [
+            meter('Avg', 2, '6.8%') + '   Tasks: 186, 642 thr; 4 running',
+            meter('Mem', 4, '47.1G/256G') + `   Load average: ${sampleHost.load}`,
+            meter('Swp', 0, '0K/8.00G') + `   Uptime: ${uptimeText()}`,
+            '',
+        ];
+        const header = ['PID', 'USER', 'PRI', 'NI', 'VIRT', 'RES', 'SHR', 'S', 'CPU%', 'MEM%', 'TIME+', 'Command'];
+        const formatted = rows.map(row => row.map((value, i) => i === 8 || i === 9 ? value.toFixed(1) : value));
+        const table = fixedTable([header, ...formatted], [6, 10, 3, 3, 5, 5, 5, 1, 5, 5, 9, 0], [0, 2, 3, 4, 5, 6, 8, 9, 10]);
+        lines.push(...table.split('\n'));
+        return screenOutput(lines.join('\n'), 'htop', `Simulated htop snapshot · ${sampleHost.cpus} CPUs · workloads inspired by this portfolio`, (line, index) => {
+            const klass = index === 4 ? 'term-table-heading' : index === 5 && rows.length ? 'term-table-selected' : index < 3 ? 'term-success' : '';
+            return klass ? `<span class="${klass}">${escapeHtml(line)}</span>` : escapeHtml(line);
+        });
+    }
+
     const commands = {
         help: () => `<span class="term-bold">Available commands:</span>
 
@@ -447,7 +862,13 @@ const Terminal = (() => {
   <span class="term-success">ls</span>           - list files (try: ls -a /etc)
   <span class="term-success">cd</span>           - change directory (try: cd /var/log)
   <span class="term-success">pwd</span>          - print working directory
-  <span class="term-success">cat</span>          - print file contents
+  <span class="term-success">cat</span>          - print file contents (supports quoted paths)
+  <span class="term-success">echo</span>         - print text
+  <span class="term-success">whoami</span>       - current user
+  <span class="term-success">uname -a</span>     - sample system information
+  <span class="term-success">uptime</span>       - session uptime and sample load
+  <span class="term-success">date</span>         - current date and time
+  <span class="term-success">exit</span>         - close terminal
 
   <span class="term-success">about</span>        - learn about me
   <span class="term-success">experience</span>   - work experience
@@ -464,21 +885,29 @@ const Terminal = (() => {
 <span class="term-info">HPC commands:</span>
   <span class="term-success">squeue</span>       - sample Slurm queue (try: squeue -u walid)
   <span class="term-success">nvidia-smi</span>   - sample GPU status and processes
-  <span class="term-success">module avail</span> - available modules
+  <span class="term-success">module avail</span> - sample modulefiles (try: module list)
   <span class="term-success">sinfo</span>        - sample partitions (try: sinfo -p gpu)
-  <span class="term-success">neofetch</span>     - system info
-  <span class="term-success">htop</span>         - portfolio roles
+  <span class="term-success">neofetch</span>     - system and profile summary
+  <span class="term-success">htop</span>         - sample process viewer (try: htop -u walid)
 
 <span class="term-muted">treasure hunt:</span> try <span class="term-success">cd /</span> then <span class="term-success">ls</span>, and check <span class="term-success">/etc</span> + <span class="term-success">/var/log</span>`,
 
-        about: () => portfolioOutput('#profile'),
-        experience: () => portfolioOutput('#dashboard-experience'),
-        skills: () => portfolioOutput('#dashboard-skills'),
-        education: () => portfolioOutput('#dashboard-education'),
-        projects: () => portfolioOutput('#dashboard-projects'),
-        research: () => portfolioOutput('#dashboard-research'),
-        contact: () => portfolioOutput('#dashboard-contact'),
-        echo: args => escapeHtml(args || ''),
+        about: () => screenOutput(portfolioDocument('about'), 'about'),
+        experience: () => screenOutput(portfolioDocument('experience'), 'experience'),
+        skills: () => screenOutput(portfolioDocument('skills'), 'skills'),
+        education: () => screenOutput(portfolioDocument('education'), 'education'),
+        projects: () => screenOutput(portfolioDocument('projects'), 'projects'),
+        research: () => screenOutput(portfolioDocument('research'), 'research'),
+        contact: () => screenOutput(portfolioDocument('contact'), 'contact'),
+        echo: args => {
+            const words = shellWords(args); let escapes = false;
+            while (words.length && /^-[neE]+$/.test(words[0])) {
+                for (const flag of words.shift().slice(1)) { if (flag === 'e') escapes = true; if (flag === 'E') escapes = false; }
+            }
+            let text = words.join(' ');
+            if (escapes) text = text.replace(/\\([ntr\\])/g, (_, char) => ({ n: '\n', t: '\t', r: '\r', '\\': '\\' })[char]);
+            return escapeHtml(text);
+        },
         goto: args => {
             const page = args.toLowerCase();
             if (!Router.pages.includes(page)) return '<span class="term-error">unknown page. try: goto projects</span>';
@@ -493,25 +922,25 @@ const Terminal = (() => {
             a.href = 'abualafia-curriculum-vitae.pdf';
             a.download = '';
             a.click();
-            return `<span class="term-success">$ wget abualafia-curriculum-vitae.pdf</span>
-
-Downloading resume... <span class="term-success">done</span>
+            return `<span class="term-success">CV download requested.</span>
 <span class="term-muted">If download didn't start:</span> <a href="abualafia-curriculum-vitae.pdf" download>click here</a>`;
         },
 
         squeue: args => slurmOutput('squeue', args),
         'nvidia-smi': args => nvidiaOutput(args),
-        'module avail': () => portfolioOutput('.module-list'),
+        module: args => moduleOutput(args),
         sinfo: args => slurmOutput('sinfo', args),
-        neofetch: () => '<span class="term-success">walid@portfolio:~$</span>\n\n' + portfolioOutput('#profile') + '\n\n<span class="term-muted">shell: simulated · stack: html / css / javascript</span>',
-        htop: () => '<span class="term-muted">portfolio roles / not live processes</span>\n\n' + portfolioOutput('.overview-details .panel:first-child'),
-        'cat /etc/motd': () => "welcome to the portfolio shell.\nthis is a simulated playground. type help to explore.",
+        neofetch: args => neofetchOutput(args),
+        htop: args => htopOutput(args),
 
         // Filesystem helpers (simulated)
         pwd: () => `${cwd}`,
 
         cd: (args) => {
-            const targetArg = (args || '').trim() || HOME;
+            if (args === '--help') return screenOutput('Usage: cd [dir]\n\nChange directory in the simulated filesystem. With no argument, go home.', 'cd help');
+            const words = shellWords(args);
+            if (words.length > 1) return commandError('cd', 'too many arguments');
+            const targetArg = words[0] || HOME;
 
             // Convenience: allow `cd overview` to navigate dashboards
             const dash = targetArg.toLowerCase();
@@ -540,99 +969,23 @@ Downloading resume... <span class="term-success">done</span>
             return '';
         },
 
-        ls: (args) => {
-            const parsed = parseArgs(args);
-            const showAll = parsed.flags.has('-a') || parsed.flags.has('-la') || parsed.flags.has('-al');
-            const targetArg = parsed.paths[0] || '';
-            const target = resolvePath(targetArg);
+        ls: args => lsOutput(args),
+        cat: args => catOutput(args),
+        uname: args => unameOutput(args),
+        uptime: args => uptimeOutput(args),
+        date: args => dateOutput(args),
+        whoami: args => args ? commandError('whoami', 'extra operand') : 'visitor',
 
-            if (!hasPermission(target)) {
-                return `<span class="term-error">ls: cannot open directory '${escapeHtml(targetArg || target)}': Permission denied</span>`;
-            }
-
-            if (!fsExists(target)) {
-                return `<span class="term-error">ls: cannot access '${escapeHtml(targetArg || target)}': No such file or directory</span>`;
-            }
-
-            const node = fsGet(target);
-            if (node.type === 'file') {
-                return escapeHtml(target.split('/').pop() || target);
-            }
-
-            const items = node.children
-                .filter(name => showAll || !name.startsWith('.'))
-                .slice()
-                .sort((a, b) => a.localeCompare(b));
-
-            if (showAll) {
-                items.unshift('..');
-                items.unshift('.');
-            }
-
-            return items.map(name => {
-                const full = normalizePath((target === '/' ? '' : target) + '/' + name);
-                const n = fsGet(full);
-                if (name === '.' || name === '..') {
-                    return `<span class="term-muted">${escapeHtml(name)}</span>`;
-                }
-                if (n && n.type === 'dir') {
-                    return `<span class="term-info">${escapeHtml(name)}/</span>`;
-                }
-                if (name.endsWith('.log') || name === 'syslog' || name === 'auth.log' || name === 'boot.log') {
-                    return `<span class="term-muted">${escapeHtml(name)}</span>`;
-                }
-                if (name.endsWith('.conf') || name.endsWith('.ini') || name.endsWith('.yml') || name.endsWith('.yaml')) {
-                    return `<span class="term-bold">${escapeHtml(name)}</span>`;
-                }
-                return escapeHtml(name);
-            }).join('  ');
-        },
-
-        cat: (args) => {
-            const targetArg = (args || '').trim();
-            if (!targetArg) {
-                return `<span class="term-error">cat: missing file operand</span>`;
-            }
-
-            const target = resolvePath(targetArg);
-
-            if (!hasPermission(target)) {
-                return `<span class="term-error">cat: ${escapeHtml(targetArg)}: Permission denied</span>`;
-            }
-
-            // Preserve old portfolio files behavior
-            if (target === '/home/visitor/about.txt') return commands.about();
-            if (target === '/home/visitor/experience.txt') return commands.experience();
-            if (target === '/home/visitor/skills.txt') return commands.skills();
-            if (target === '/home/visitor/education.log') return commands.education();
-            if (target === '/home/visitor/contact.vcf') return commands.contact();
-            if (target === '/home/visitor/resume.pdf') {
-                return `<span class="term-muted">Binary file (PDF). Try:</span> <a href="abualafia-curriculum-vitae.pdf" download>download CV</a>`;
-            }
-
-            if (!fsExists(target)) {
-                return `<span class="term-error">cat: ${escapeHtml(targetArg)}: No such file or directory</span>`;
-            }
-
-            const node = fsGet(target);
-            if (node.type !== 'file') {
-                return `<span class="term-error">cat: ${escapeHtml(targetArg)}: Is a directory</span>`;
-            }
-
-            return escapeHtml(node.content);
-        },
     };
 
     // Easter egg commands
     const easterEggs = {
-        sudo: () => `<span class="term-error">Permission denied: nice try, but you don't have sudo on this cluster.</span>
-<span class="term-muted">Contact your sysadmin (that's me).</span>`,
+        sudo: () => commandError('sudo', 'visitor is not in the sudoers file.'),
 
-        'rm -rf /': () => `<span class="term-error">rm: cannot remove '/': Operation not permitted</span>
-<span class="term-muted">Did you really think that would work on an HPC cluster?</span>`,
-
-        'rm -rf': () => `<span class="term-error">rm: missing operand</span>
-<span class="term-muted">Nice try though.</span>`,
+        rm: args => {
+            const { paths } = parseArgs(args);
+            return paths.length ? paths.map(path => commandError('rm', `cannot remove '${path}': Read-only file system`)).join('\n') : commandError('rm', 'missing operand');
+        },
 
         coffee: () => `<span class="term-info">
       ( (
@@ -673,29 +1026,14 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
 <span class="term-info">The red pill shows you how deep the HPC rabbit hole goes.</span>
 <span class="term-muted">Follow the blinking LED... 🟢</span>`,
 
-        whoami: () => `visitor
-
-<span class="term-muted">Hint: try the 'about' command to learn about Walid</span>`,
-
-
-        uname: () => 'portfolio shell / simulated unix environment',
-
-        'uname -a': () => 'portfolio shell / html + css + javascript / simulated unix environment',
-
-        uptime: () => `page session: ${Math.floor(performance.now() / 1000)} seconds`,
-
-        date: () => new Date().toString(),
-
-
-
         exit: () => {
             setTimeout(() => closeTerminal(), 200);
             return `<span class="term-muted">Goodbye! Closing terminal...</span>`;
         },
 
-        vim: () => `<span class="term-muted">You're trapped in vim! Just kidding, type :q to... wait, this isn't vim.</span>`,
+        vim: () => '<span class="term-muted">vim: editor emulation is unavailable in this read-only portfolio shell.</span>',
 
-        emacs: () => `<span class="term-muted">M-x butterfly... this is a web terminal, not Emacs.</span>`,
+        emacs: () => '<span class="term-muted">emacs: editor emulation is unavailable in this read-only portfolio shell.</span>',
     };
 
     function executeCommand(raw) {
@@ -704,6 +1042,7 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
 
         addCommandLine(trimmed);
 
+        try { shellWords(trimmed); } catch (error) { addOutput(commandError('bash', error.message)); scrollToBottom(); return; }
         const lower = trimmed.toLowerCase();
         const parts = trimmed.split(/\s+/);
         const cmd1 = (parts[0] || '').toLowerCase();
@@ -719,7 +1058,7 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
         // Prefer multiword commands (e.g., \"module avail\")
         if (twoWord && Object.hasOwn(commands, twoWord)) {
             const handler = commands[twoWord];
-            const argStr = trimmed.slice((parts[0] + ' ' + parts[1]).length).trim();
+            const argStr = trimmed.replace(/^\S+\s+\S+\s*/, '');
             const result = typeof handler === 'function' ? handler(argStr) : handler;
             if (result) addOutput(result);
         } else if (Object.hasOwn(commands, cmd1)) {
@@ -736,7 +1075,7 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
         }
         // Unknown
         else {
-            addOutput(`<span class="term-error">command not found: ${escapeHtml(trimmed)}</span>
+            addOutput(`<span class="term-error">bash: ${escapeHtml(cmd1)}: command not found</span>
 <span class="term-muted">Type 'help' to see available commands</span>`);
         }
 
@@ -771,9 +1110,7 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
     }
 
     function escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
+        return String(str).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     }
 
     function openTerminal() {

@@ -1,6 +1,6 @@
 # walid / portfolio
 
-A static portfolio with an HPC-inspired dashboard, an interactive infrastructure map, and a simulated Unix shell. No framework, build step, runtime dependencies, or backend.
+A minimal portfolio with native system typography, light surfaces, a dark interactive infrastructure map, and a simulated Unix shell. No framework, build step, runtime dependencies, or backend.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Open `http://127.0.0.1:8765`. The existing GitHub Pages / custom-domain setup is
 
 ## Updating content
 
-`index.html` is the content source. Edit the text in its labeled sections; the terminal reads the same HTML, including hidden pages. Names and technical terms retain their original case in source; CSS presents the interface in lowercase. Do not lowercase URLs or shell commands.
+`index.html` is the content source. Edit the text in its labeled sections; the terminal reads the same HTML, including hidden pages. Names and technical terms keep their intended capitalization. The lowercase personal wordmark and Unix paths preserve the site’s engineering character. Do not lowercase URLs or shell commands.
 
 | Content | Location in `index.html` |
 | --- | --- |
@@ -35,10 +35,10 @@ Replace `abualafia-curriculum-vitae.pdf` to update the downloadable CV. `profile
 
 ## Implementation
 
-- `css/theme.css`: colors, typography, focus treatment, reduced motion.
-- `css/layout.css`: navigation, document layout, panels.
+- `css/theme.css`: light palette, native system typography, focus treatment, reduced motion. The stack and terminal define their own dark palettes.
+- `css/layout.css`: translucent top navigation, document spacing, shared panels.
 - `css/dashboards.css`: overview, architecture map, section-specific layouts.
-- `css/responsive.css`: phone/tablet layouts, safe areas, print view.
+- `css/responsive.css`: phone/tablet layouts, translucent mobile navigation, safe areas, print view.
 - `css/terminal.css`: shell and virtual-keyboard layout.
 - `js/router.js`: hash routes, deep links, navigation state, route focus.
 - `js/dialogs.js`: shared modal focus containment, background isolation, focus restoration.

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0b100e">
+    <meta name="theme-color" content="#f5f5f7">
     <link rel="canonical" href="https://abualafia.com/">
     <title>walid abu al-afia / infrastructure</title>
     <meta name="description" content="Walid Abu Al-Afia - Computational Engineer at St. Jude Children's Research Hospital and Master's student in Computer Science at UT Austin. Specializing in high-performance computing, MLOps, and AI infrastructure.">
@@ -29,14 +29,11 @@
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/dashboards.css">
-    <link rel="stylesheet" href="css/terminal.css">
+    <link rel="stylesheet" href="css/terminal.css?v=20260909-terminal-2">
     <link rel="stylesheet" href="css/responsive.css">
 
     <!-- Structured Data -->
@@ -61,86 +58,37 @@
     }
     </script>
 
-    <noscript><style>.dashboard, .squeue-detail { display: block; } .sidebar-toggle, #shortcuts-btn, .terminal-launch, .sidebar-footer, .topbar-terminal-btn, .stack-trace, .stack-playback { display: none !important; }</style></noscript>
+    <noscript><style>.dashboard, .squeue-detail { display: block; } #shortcuts-btn, [data-open-terminal], #mobile-terminal-btn, .topbar-terminal-btn, .stack-trace, .stack-playback { display: none !important; }</style></noscript>
 </head>
 <body>
     <a class="skip-link" href="#main-content">skip to content</a>
     <!-- ==================== APP SHELL ==================== -->
     <div class="app-shell" id="app-shell">
 
-        <!-- TOP BAR -->
+        <!-- Global navigation -->
         <header class="topbar">
-            <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="toggle navigation labels" aria-controls="sidebar" aria-expanded="true">
-                    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                </button>
-                <a class="topbar-logo" id="topbar-logo" href="#/overview" aria-label="walid, overview">
-                    <span class="logo-prompt">walid</span><span class="logo-at">@</span><span class="logo-host">cluster</span><span class="logo-colon">:</span><span class="logo-path">~</span><span class="logo-dollar">$</span>
-                </a>
-                <div class="topbar-breadcrumb">
-                    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                    <span id="breadcrumb-text">Overview</span>
+            <a class="topbar-logo" id="topbar-logo" href="#/overview" aria-label="walid, overview"><img src="assets/icons/icon-192.png" alt="" width="28" height="28"><span>walid<span class="logo-period">.</span></span></a>
+            <nav class="sidebar expanded" id="sidebar" aria-label="primary navigation">
+                <div class="sidebar-nav">
+                    <a href="#/overview" class="sidebar-link" data-page="overview">Overview</a>
+                    <a href="#/experience" class="sidebar-link" data-page="experience">Experience</a>
+                    <a href="#/skills" class="sidebar-link" data-page="skills">Skills</a>
+                    <a href="#/education" class="sidebar-link" data-page="education">Education</a>
+                    <a href="#/research" class="sidebar-link" data-page="research">Research</a>
+                    <a href="#/projects" class="sidebar-link" data-page="projects">Projects</a>
+                    <a href="#/contact" class="sidebar-link" data-page="contact">Contact</a>
                 </div>
-            </div>
+            </nav>
             <div class="topbar-right">
-                <div class="topbar-time-range" id="time-range">
-                    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span>portfolio / personal</span>
-                </div>
-                <button class="topbar-terminal-btn" id="topbar-terminal-btn" aria-label="Open terminal">
-                    <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-                </button>
-                <div class="topbar-avatar">
-                    <img src="assets/icons/icon-192.png" alt="w" width="32" height="32">
-                </div>
+                <button class="topbar-terminal-btn" id="topbar-terminal-btn" aria-label="Open terminal"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="4 17 10 11 4 5"/><line x1="13" y1="19" x2="21" y2="19"/></svg><span>Terminal</span></button>
             </div>
         </header>
-
-        <!-- SIDEBAR -->
-        <nav class="sidebar expanded" id="sidebar" aria-label="primary navigation">
-            <div class="sidebar-nav">
-                <a href="#/overview" class="sidebar-link active" data-page="overview" data-tooltip="Overview" aria-label="overview">
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                    <span class="sidebar-label">Overview</span>
-                </a>
-                <a href="#/experience" class="sidebar-link" data-page="experience" data-tooltip="Experience" aria-label="experience">
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-                    <span class="sidebar-label">Experience</span>
-                </a>
-                <a href="#/skills" class="sidebar-link" data-page="skills" data-tooltip="Skills" aria-label="skills">
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                    <span class="sidebar-label">Skills</span>
-                </a>
-                <a href="#/education" class="sidebar-link" data-page="education" data-tooltip="Education" aria-label="education">
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
-                    <span class="sidebar-label">Education</span>
-                </a>
-                <a href="#/research" class="sidebar-link" data-page="research" data-tooltip="Research" aria-label="research">
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    <span class="sidebar-label">Research</span>
-                </a>
-                <a href="#/projects" class="sidebar-link" data-page="projects" data-tooltip="Projects" aria-label="projects">
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                    <span class="sidebar-label">Projects</span>
-                </a>
-                <a href="#/contact" class="sidebar-link" data-page="contact" data-tooltip="Contact" aria-label="contact">
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                    <span class="sidebar-label">Contact</span>
-                </a>
-            </div>
-            <div class="sidebar-footer">
-                <button type="button" class="sidebar-link" id="sidebar-terminal-btn" data-tooltip="terminal" aria-label="open terminal">
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-                    <span class="sidebar-label">terminal <kbd>t</kbd></span>
-                </button>
-            </div>
-        </nav>
 
         <!-- MOBILE BOTTOM NAV -->
         <nav class="mobile-nav" id="mobile-nav" aria-label="mobile navigation">
             <a href="#/overview" class="mobile-nav-link active" data-page="overview">
                 <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-                <span>Overview</span>
+                <span>Home</span>
             </a>
             <a href="#/experience" class="mobile-nav-link" data-page="experience">
                 <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
@@ -152,18 +100,18 @@
             </a>
             <a href="#/education" class="mobile-nav-link" data-page="education">
                 <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
-                <span>Edu</span>
+                <span>Education</span>
             </a>
             <button type="button" class="mobile-nav-link mobile-nav-more" id="mobile-more-btn" aria-expanded="false" aria-controls="mobile-more-menu">
                 <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
-                <span>more</span>
+                <span>More</span>
             </button>
         </nav>
         <div class="mobile-more-menu" id="mobile-more-menu">
             <a href="#/research" class="mobile-more-link" data-page="research">Research</a>
             <a href="#/projects" class="mobile-more-link" data-page="projects">Projects</a>
             <a href="#/contact" class="mobile-more-link" data-page="contact">Contact</a>
-            <button type="button" class="mobile-more-link" id="mobile-terminal-btn">terminal</button>
+            <button type="button" class="mobile-more-link" id="mobile-terminal-btn">Terminal</button>
         </div>
 
         <!-- MAIN CONTENT -->
@@ -171,48 +119,39 @@
 
             <!-- ==================== OVERVIEW DASHBOARD ==================== -->
             <section class="dashboard active" id="dashboard-overview" aria-labelledby="overview-title">
-                <div class="dashboard-header">
-                    <h1 class="dashboard-title" id="overview-title" tabindex="-1"><span class="section-index">01 /</span> overview</h1>
-                    <span class="page-context">a personal infrastructure dashboard</span>
-                </div>
                 <div class="overview-hero">
                     <div class="hero-identity" id="profile">
-                        <p class="eyebrow"><span class="prompt-symbol">&gt;_</span> whoami</p>
-                        <h2 class="identity-name">walid<br>abu al-afia<span class="name-period">.</span></h2>
-                        <p class="hero-statement">building the systems<br>behind the science<span class="text-cursor" aria-hidden="true">_</span></p>
-                        <div class="hero-profile">
-                            <img src="profile.png" alt="Walid Abu Al-Afia" width="44" height="44">
-                            <div><p class="identity-title">Computational Engineer</p><p class="identity-org">St. Jude Children's Research Hospital</p></div>
-                        </div>
-                        <p class="identity-subtitle">M.S. Computer Science student · UT Austin</p>
-                        <p class="hero-location">memphis, tn <span aria-hidden="true">/</span> originally from amman, jordan</p>
+                        <div class="hero-person"><img src="profile.png" alt="Walid Abu Al-Afia" width="40" height="40"><h2 class="identity-name">walid abu al-afia</h2></div>
+                        <h1 class="hero-statement" id="overview-title" tabindex="-1">Building the systems<br><span>behind the science.</span></h1>
+                        <div class="hero-profile"><p class="identity-title">Computational Engineer</p><p class="identity-org">St. Jude Children's Research Hospital</p></div>
+                        <p class="identity-subtitle">High-performance computing. AI infrastructure. Tools that move research forward.</p>
                         <div class="hero-actions">
-                            <a class="action-btn action-primary" href="#/experience">explore my work <span aria-hidden="true">↗</span></a>
-                            <a class="text-link" href="abualafia-curriculum-vitae.pdf" download>download cv <span aria-hidden="true">↓</span></a>
+                            <a class="action-btn action-primary" href="#/experience">Explore my work <span aria-hidden="true">↗</span></a>
+                            <a class="text-link" href="abualafia-curriculum-vitae.pdf" download>Download CV <span aria-hidden="true">↓</span></a>
                         </div>
-                        <button class="terminal-launch" type="button" data-open-terminal><span aria-hidden="true">$</span> curious? open a shell <kbd>t</kbd></button>
+                        <p class="hero-location">Memphis, TN <span aria-hidden="true">·</span> From Amman, Jordan <span aria-hidden="true">·</span> M.S. student, UT Austin</p>
                     </div>
                     <div class="stack-panel" aria-labelledby="stack-title">
-                        <div class="stack-heading"><span class="eyebrow">system / architecture</span><span class="stack-indicator" aria-hidden="true">[ 05 layers ]</span></div>
-                        <h2 id="stack-title">the whole stack<span>.</span></h2>
-                        <p class="stack-intro">from compute to the tools that make it useful.</p>
+                        <div class="stack-heading"><span class="eyebrow">Connected by design</span><span class="stack-indicator" aria-hidden="true">01 — 05</span></div>
+                        <h2 id="stack-title">The whole stack<span>.</span></h2>
+                        <p class="stack-intro">From raw compute to the tools that make it useful. Every layer, working together.</p>
                         <div class="stack-layers" aria-label="explore infrastructure layers">
-                            <button class="stack-layer" type="button" data-layer="tools" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">05</span><span class="layer-icon" aria-hidden="true">&gt;_</span><span class="layer-name">software &amp; tools</span><span class="layer-tag">python · agents</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
-                            <button class="stack-layer" type="button" data-layer="models" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">04</span><span class="layer-icon" aria-hidden="true">◇</span><span class="layer-name">models &amp; workflows</span><span class="layer-tag">mlops · apis</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
-                            <button class="stack-layer" type="button" data-layer="orchestration" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">03</span><span class="layer-icon" aria-hidden="true">⇄</span><span class="layer-name">orchestration</span><span class="layer-tag">slurm · containers</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
-                            <button class="stack-layer" type="button" data-layer="storage" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">02</span><span class="layer-icon" aria-hidden="true">≡</span><span class="layer-name">storage &amp; data</span><span class="layer-tag">scientific pipelines</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
-                            <button class="stack-layer selected" type="button" data-layer="compute" aria-pressed="true" aria-controls="stack-detail"><span class="layer-number">01</span><span class="layer-icon" aria-hidden="true">▦</span><span class="layer-name">compute</span><span class="layer-tag">cpu · gpu · hpc</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer" type="button" data-layer="tools" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">05</span><span class="layer-icon" aria-hidden="true">&gt;_</span><span class="layer-name">Software &amp; tools</span><span class="layer-tag">python · agents</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer" type="button" data-layer="models" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">04</span><span class="layer-icon" aria-hidden="true">◇</span><span class="layer-name">Models &amp; workflows</span><span class="layer-tag">mlops · apis</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer" type="button" data-layer="orchestration" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">03</span><span class="layer-icon" aria-hidden="true">⇄</span><span class="layer-name">Orchestration</span><span class="layer-tag">slurm · containers</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer" type="button" data-layer="storage" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">02</span><span class="layer-icon" aria-hidden="true">≡</span><span class="layer-name">Storage &amp; data</span><span class="layer-tag">scientific pipelines</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer selected" type="button" data-layer="compute" aria-pressed="true" aria-controls="stack-detail"><span class="layer-number">01</span><span class="layer-icon" aria-hidden="true">▦</span><span class="layer-name">Compute</span><span class="layer-tag">cpu · gpu · hpc</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
                         </div>
                         <div class="stack-detail" id="stack-detail" role="region" aria-live="polite" aria-atomic="true">
                             <span class="detail-path" id="stack-path">~/stack/compute</span>
                             <p id="stack-description">HPC and scientific computing across six cluster environments.</p>
                             <a href="#/experience" class="text-link" id="stack-link">explore experience <span aria-hidden="true">↗</span></a>
                         </div>
-                        <div class="stack-footer"><span>select a layer to explore</span><button class="stack-trace" id="stack-trace" type="button"><span aria-hidden="true">▶</span> trace a workload</button></div>
+                        <div class="stack-footer"><span>Select a layer to explore</span><button class="stack-trace" id="stack-trace" type="button"><span aria-hidden="true">▶</span> Trace a workload</button></div>
                         <p class="stack-playback" id="stack-playback" role="status"></p>
                     </div>
                 </div>
-                <div class="section-heading"><h2>infrastructure, in numbers</h2><span>scope of work / st. jude</span></div>
+                <div class="section-heading"><h2>A little perspective.</h2><span>Infrastructure at St. Jude</span></div>
                 <div class="metrics-grid">
                     <!-- Cluster Resources - 4 stat cards -->
                     <div class="panel panel-stat">
@@ -245,29 +184,29 @@
                     </div>
 
                 </div>
-                <div class="section-heading"><h2>currently &amp; along the way</h2><a class="text-link" href="#/experience">full experience ↗</a></div>
+                <div class="section-heading"><h2>Always building.</h2><a class="text-link" href="#/experience">The full story ↗</a></div>
                 <div class="panel-grid overview-details">
                     <!-- Active Roles -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">Active Roles</h2>
-                            <span class="panel-subtitle">systemctl status</span>
+                            <h2 class="panel-title">Right now</h2>
+                            <span class="panel-subtitle">Current roles</span>
                         </div>
                         <div class="panel-body">
                             <div class="role-row">
-                                <span class="status-badge status-running"><span class="status-led"></span> RUNNING</span>
+                                <span class="status-badge status-running"><span class="status-led"></span> Current</span>
                                 <span class="role-name">Computational Engineer</span>
                                 <span class="role-org">St. Jude Children's Research Hospital</span>
                                 <span class="role-date">May 2024 &ndash; Present</span>
                             </div>
                             <div class="role-row">
-                                <span class="status-badge status-running"><span class="status-led"></span> RUNNING</span>
+                                <span class="status-badge status-running"><span class="status-led"></span> Current</span>
                                 <span class="role-name">IS Internship Coordinator</span>
                                 <span class="role-org">St. Jude Children's Research Hospital</span>
                                 <span class="role-date">May 2023 &ndash; Present</span>
                             </div>
                             <div class="role-row">
-                                <span class="status-badge status-running"><span class="status-led"></span> RUNNING</span>
+                                <span class="status-badge status-running"><span class="status-led"></span> Current</span>
                                 <span class="role-name">M.S. Computer Science</span>
                                 <span class="role-org">UT Austin</span>
                                 <span class="role-date">Aug 2025 &ndash; Dec 2028 (expected)</span>
@@ -278,32 +217,32 @@
                     <!-- milestones -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">milestones</h2>
-                            <span class="panel-subtitle">/var/log/career</span>
+                            <h2 class="panel-title">Along the way</h2>
+                            <span class="panel-subtitle">Milestones</span>
                         </div>
                         <div class="panel-body event-log" tabindex="0" role="region" aria-label="career milestones">
-                            <div class="event-entry"><span class="event-time">[2025-08]</span> <span class="event-text">Started M.S. Computer Science at UT Austin</span></div>
-                            <div class="event-entry"><span class="event-time">[2025-01]</span> <span class="event-text">NVIDIA Certified Associate: AI Infrastructure &amp; Operations</span></div>
-                            <div class="event-entry"><span class="event-time">[2024-05]</span> <span class="event-text">Started Computational Engineer role</span></div>
-                            <div class="event-entry"><span class="event-time">[2024-03]</span> <span class="event-text">Completed 30 PB cryo-EM data migration</span></div>
-                            <div class="event-entry"><span class="event-time">[2024-01]</span> <span class="event-text">Piloted AI Agent adoption across HPC clusters</span></div>
-                            <div class="event-entry"><span class="event-time">[2023-10]</span> <span class="event-text">Published at IEEE/RSJ IROS 2023</span></div>
-                            <div class="event-entry"><span class="event-time">[2023-05]</span> <span class="event-text">Promoted to Computational Engineer I</span></div>
-                            <div class="event-entry"><span class="event-time">[2023-05]</span> <span class="event-text">Graduated Rhodes College &mdash; Magna Cum Laude</span></div>
-                            <div class="event-entry"><span class="event-time">[2022-09]</span> <span class="event-text">Started HPC Engineering Student role at St. Jude</span></div>
-                            <div class="event-entry"><span class="event-time">[2022-06]</span> <span class="event-text">HPC Research Computing Intern at St. Jude</span></div>
+                            <div class="event-entry"><span class="event-time">2025 / 08</span> <span class="event-text">Started M.S. Computer Science at UT Austin</span></div>
+                            <div class="event-entry"><span class="event-time">2025 / 01</span> <span class="event-text">NVIDIA Certified Associate: AI Infrastructure &amp; Operations</span></div>
+                            <div class="event-entry"><span class="event-time">2024 / 05</span> <span class="event-text">Started Computational Engineer role</span></div>
+                            <div class="event-entry"><span class="event-time">2024 / 03</span> <span class="event-text">Completed 30 PB cryo-EM data migration</span></div>
+                            <div class="event-entry"><span class="event-time">2024 / 01</span> <span class="event-text">Piloted AI Agent adoption across HPC clusters</span></div>
+                            <div class="event-entry"><span class="event-time">2023 / 10</span> <span class="event-text">Published at IEEE/RSJ IROS 2023</span></div>
+                            <div class="event-entry"><span class="event-time">2023 / 05</span> <span class="event-text">Promoted to Computational Engineer I</span></div>
+                            <div class="event-entry"><span class="event-time">2023 / 05</span> <span class="event-text">Graduated Rhodes College &mdash; Magna Cum Laude</span></div>
+                            <div class="event-entry"><span class="event-time">2022 / 09</span> <span class="event-text">Started HPC Engineering Student role at St. Jude</span></div>
+                            <div class="event-entry"><span class="event-time">2022 / 06</span> <span class="event-text">HPC Research Computing Intern at St. Jude</span></div>
                         </div>
                     </div>
                 </div>
-                <a class="overview-contact" href="#/contact"><span>let’s connect<span class="name-period">.</span></span><span aria-hidden="true">↗</span></a>
+                <a class="overview-contact" href="#/contact"><span><span class="contact-eyebrow">Good things start with a conversation.</span>Let’s connect<span class="name-period">.</span></span><span aria-hidden="true">↗</span></a>
             </section>
 
             <!-- ==================== EXPERIENCE DASHBOARD ==================== -->
             <section class="dashboard" id="dashboard-experience" aria-labelledby="experience-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title" id="experience-title" tabindex="-1"><span class="section-index">02 /</span> Experience</h1>
+                    <h1 class="dashboard-title" id="experience-title" tabindex="-1">Experience</h1>
                     <div class="dashboard-actions">
-                        <span class="status-badge status-online"><span class="status-led"></span> squeue -u walid</span>
+                        <span class="status-badge status-online"><span class="status-led"></span> A career in computing</span>
                     </div>
                 </div>
 
@@ -311,31 +250,31 @@
                     <!-- work history -->
                     <div class="panel panel-full">
                         <div class="panel-header">
-                            <h2 class="panel-title">work history</h2>
-                            <span class="panel-subtitle">select a role to read more</span>
+                            <h2 class="panel-title">Work history</h2>
+                            <span class="panel-subtitle">Select a role to read more</span>
                         </div>
                         <div class="panel-body">
                             <div class="squeue-table">
                                 <div class="squeue-header">
                                     <span class="sq-col sq-id">JOBID</span>
-                                    <span class="sq-col sq-partition">PARTITION</span>
-                                    <span class="sq-col sq-name">NAME</span>
-                                    <span class="sq-col sq-state">STATE</span>
-                                    <span class="sq-col sq-time">TIME</span>
+                                    <span class="sq-col sq-partition">Organization</span>
+                                    <span class="sq-col sq-name">Role</span>
+                                    <span class="sq-col sq-state">Status</span>
+                                    <span class="sq-col sq-time">Dates</span>
                                     <span class="sq-col sq-nodes">NODES</span>
                                 </div>
 
                                 <button type="button" class="squeue-row expandable" data-job="job-ce2" aria-expanded="false" aria-controls="job-ce2">
                                     <span class="sq-col sq-id">100006</span>
-                                    <span class="sq-col sq-partition">st-jude</span>
-                                    <span class="sq-col sq-name">computational_engineer</span>
-                                    <span class="sq-col sq-state"><span class="state-running">RUNNING</span></span>
-                                    <span class="sq-col sq-time">May 2024 &ndash; Pres</span>
+                                    <span class="sq-col sq-partition">St. Jude Children's Research Hospital</span>
+                                    <span class="sq-col sq-name">Computational Engineer</span>
+                                    <span class="sq-col sq-state"><span class="state-running">Current</span></span>
+                                    <span class="sq-col sq-time">May 2024 &ndash; Present</span>
                                     <span class="sq-col sq-nodes">6</span>
                                 </button>
                                 <div class="squeue-detail" id="job-ce2">
                                     <div class="job-stdout">
-                                        <div class="job-stdout-header">$ cat slurm-100006.out</div>
+                                        <div class="job-stdout-header">Highlights</div>
                                         <ul>
                                             <li>Designs and implements large-scale monitoring infrastructure using Prometheus and Grafana for comprehensive cluster observability</li>
                                             <li>Piloted secure adoption of AI Agents across all St. Jude HPC clusters; negotiated contracts with OpenAI, Anthropic, GitHub, Cursor</li>
@@ -352,15 +291,15 @@
 
                                 <button type="button" class="squeue-row expandable" data-job="job-coord" aria-expanded="false" aria-controls="job-coord">
                                     <span class="sq-col sq-id">100005</span>
-                                    <span class="sq-col sq-partition">st-jude</span>
-                                    <span class="sq-col sq-name">is_internship_coordinator</span>
-                                    <span class="sq-col sq-state"><span class="state-running">RUNNING</span></span>
-                                    <span class="sq-col sq-time">May 2023 &ndash; Pres</span>
+                                    <span class="sq-col sq-partition">St. Jude Children's Research Hospital</span>
+                                    <span class="sq-col sq-name">IS Internship Coordinator</span>
+                                    <span class="sq-col sq-state"><span class="state-running">Current</span></span>
+                                    <span class="sq-col sq-time">May 2023 &ndash; Present</span>
                                     <span class="sq-col sq-nodes">1</span>
                                 </button>
                                 <div class="squeue-detail" id="job-coord">
                                     <div class="job-stdout">
-                                        <div class="job-stdout-header">$ cat slurm-100005.out</div>
+                                        <div class="job-stdout-header">Highlights</div>
                                         <ul>
                                             <li>Manages internship program, reviewing 300-500 applications yearly</li>
                                             <li>Conducts interviews and coordinates hiring of 15 interns annually</li>
@@ -372,15 +311,15 @@
 
                                 <button type="button" class="squeue-row expandable" data-job="job-ce1" aria-expanded="false" aria-controls="job-ce1">
                                     <span class="sq-col sq-id">100004</span>
-                                    <span class="sq-col sq-partition">st-jude</span>
-                                    <span class="sq-col sq-name">computational_engineer_i</span>
-                                    <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
+                                    <span class="sq-col sq-partition">St. Jude Children's Research Hospital</span>
+                                    <span class="sq-col sq-name">Computational Engineer I</span>
+                                    <span class="sq-col sq-state"><span class="state-completed">Previous</span></span>
                                     <span class="sq-col sq-time">May 2023 &ndash; May 2024</span>
                                     <span class="sq-col sq-nodes">4</span>
                                 </button>
                                 <div class="squeue-detail" id="job-ce1">
                                     <div class="job-stdout">
-                                        <div class="job-stdout-header">$ cat slurm-100004.out</div>
+                                        <div class="job-stdout-header">Highlights</div>
                                         <ul>
                                             <li>Built and deployed Open OnDemand instance serving 20,000+ core cluster</li>
                                             <li>Authored multiple Interactive Applications (Maestro, VMD, Scipion)</li>
@@ -393,15 +332,15 @@
 
                                 <button type="button" class="squeue-row expandable" data-job="job-student" aria-expanded="false" aria-controls="job-student">
                                     <span class="sq-col sq-id">100003</span>
-                                    <span class="sq-col sq-partition">st-jude</span>
-                                    <span class="sq-col sq-name">hpc_engineering_student</span>
-                                    <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
+                                    <span class="sq-col sq-partition">St. Jude Children's Research Hospital</span>
+                                    <span class="sq-col sq-name">HPC Engineering Student</span>
+                                    <span class="sq-col sq-state"><span class="state-completed">Previous</span></span>
                                     <span class="sq-col sq-time">Sep 2022 &ndash; May 2023</span>
                                     <span class="sq-col sq-nodes">2</span>
                                 </button>
                                 <div class="squeue-detail" id="job-student">
                                     <div class="job-stdout">
-                                        <div class="job-stdout-header">$ cat slurm-100003.out</div>
+                                        <div class="job-stdout-header">Highlights</div>
                                         <ul>
                                             <li>Built Prometheus + Grafana metrics collection environment</li>
                                             <li>Designed cluster monitoring dashboards for resource utilization insights</li>
@@ -413,15 +352,15 @@
 
                                 <button type="button" class="squeue-row expandable" data-job="job-intern" aria-expanded="false" aria-controls="job-intern">
                                     <span class="sq-col sq-id">100002</span>
-                                    <span class="sq-col sq-partition">st-jude</span>
-                                    <span class="sq-col sq-name">hpc_research_intern</span>
-                                    <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
+                                    <span class="sq-col sq-partition">St. Jude Children's Research Hospital</span>
+                                    <span class="sq-col sq-name">HPC Research Computing Intern</span>
+                                    <span class="sq-col sq-state"><span class="state-completed">Previous</span></span>
                                     <span class="sq-col sq-time">Jun 2022 &ndash; Aug 2022</span>
                                     <span class="sq-col sq-nodes">1</span>
                                 </button>
                                 <div class="squeue-detail" id="job-intern">
                                     <div class="job-stdout">
-                                        <div class="job-stdout-header">$ cat slurm-100002.out</div>
+                                        <div class="job-stdout-header">Highlights</div>
                                         <ul>
                                             <li>Developed VR application using Unity + Meta SDK for pediatric patient training</li>
                                             <li>Built REST API for AlphaFold-based protein structure prediction</li>
@@ -432,15 +371,15 @@
 
                                 <button type="button" class="squeue-row expandable" data-job="job-rhodes" aria-expanded="false" aria-controls="job-rhodes">
                                     <span class="sq-col sq-id">100001</span>
-                                    <span class="sq-col sq-partition">rhodes</span>
-                                    <span class="sq-col sq-name">cs_tutor_and_admin</span>
-                                    <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
+                                    <span class="sq-col sq-partition">Rhodes College</span>
+                                    <span class="sq-col sq-name">CS Tutor &amp; Cloud Administrator</span>
+                                    <span class="sq-col sq-state"><span class="state-completed">Previous</span></span>
                                     <span class="sq-col sq-time">Aug 2020 &ndash; May 2023</span>
                                     <span class="sq-col sq-nodes">1</span>
                                 </button>
                                 <div class="squeue-detail" id="job-rhodes">
                                     <div class="job-stdout">
-                                        <div class="job-stdout-header">$ cat slurm-100001.out</div>
+                                        <div class="job-stdout-header">Highlights</div>
                                         <ul>
                                             <li>CS Head Tutor: hired, trained, managed 9 tutors; built TutoringBot queue system</li>
                                             <li>CS Tutor: tutored ~20 students in Python, Java, C, data structures, algorithms</li>
@@ -452,15 +391,15 @@
 
                                 <button type="button" class="squeue-row expandable" data-job="job-intrasoft" aria-expanded="false" aria-controls="job-intrasoft">
                                     <span class="sq-col sq-id">100000</span>
-                                    <span class="sq-col sq-partition">intrasoft</span>
-                                    <span class="sq-col sq-name">data_science_intern</span>
-                                    <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
+                                    <span class="sq-col sq-partition">Intrasoft</span>
+                                    <span class="sq-col sq-name">Data Science Intern</span>
+                                    <span class="sq-col sq-state"><span class="state-completed">Previous</span></span>
                                     <span class="sq-col sq-time">Jun 2018 &ndash; Aug 2018</span>
                                     <span class="sq-col sq-nodes">1</span>
                                 </button>
                                 <div class="squeue-detail" id="job-intrasoft">
                                     <div class="job-stdout">
-                                        <div class="job-stdout-header">$ cat slurm-100000.out</div>
+                                        <div class="job-stdout-header">Highlights</div>
                                         <ul>
                                             <li>Created Bitcoin trading bot with live price data and technical indicators</li>
                                             <li>Integrated cryptocurrency exchange APIs for automated trading</li>
@@ -478,9 +417,9 @@
             <!-- ==================== SKILLS DASHBOARD ==================== -->
             <section class="dashboard" id="dashboard-skills" aria-labelledby="skills-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title" id="skills-title" tabindex="-1"><span class="section-index">03 /</span> Skills &amp; Technologies</h1>
+                    <h1 class="dashboard-title" id="skills-title" tabindex="-1">Skills &amp; Technologies</h1>
                     <div class="dashboard-actions">
-                        <span class="status-badge status-online"><span class="status-led"></span> module avail</span>
+                        <span class="status-badge status-online"><span class="status-led"></span> Technical expertise</span>
                     </div>
                 </div>
 
@@ -488,36 +427,36 @@
                     <!-- Module List -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">Loaded Modules</h2>
-                            <span class="panel-subtitle">module avail</span>
+                            <h2 class="panel-title">Technologies</h2>
+                            <span class="panel-subtitle">Technical expertise</span>
                         </div>
                         <div class="panel-body module-list">
                             <div class="module-group">
-                                <h4 class="module-group-title">~/languages</h4>
+                                <h4 class="module-group-title">Languages</h4>
                                 <div class="module-items">
                                     <span>python</span><span>c-cpp</span><span>rust</span><span>go</span><span>java</span><span>r</span><span>ruby</span><span>bash</span><span>javascript</span><span>racket</span><span>csharp</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">~/hpc</h4>
+                                <h4 class="module-group-title">HPC</h4>
                                 <div class="module-items">
                                     <span>slurm</span><span>lsf</span><span>openmpi</span><span>openmp</span><span>cuda</span><span>ondemand</span><span>modules</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">~/devops</h4>
+                                <h4 class="module-group-title">DevOps</h4>
                                 <div class="module-items">
                                     <span>prometheus</span><span>grafana</span><span>docker</span><span>kubernetes</span><span>apptainer</span><span>singularity</span><span>conda</span><span>gcp-sdk</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">~/ml</h4>
+                                <h4 class="module-group-title">Machine learning</h4>
                                 <div class="module-items">
                                     <span>pytorch</span><span>transformers</span><span>jupyter</span><span>mlops-toolkit</span><span>alphafold</span><span>cryosparc</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">~/editors</h4>
+                                <h4 class="module-group-title">Editors</h4>
                                 <div class="module-items">
                                     <span>vim</span><span>emacs</span><span>vscode</span><span>cursor</span><span>intellij</span><span>rstudio</span>
                                 </div>
@@ -528,15 +467,15 @@
                     <!-- Language Interfaces -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">Language Interfaces</h2>
-                            <span class="panel-subtitle">ip link show</span>
+                            <h2 class="panel-title">Languages</h2>
+                            <span class="panel-subtitle">Communication</span>
                         </div>
                         <div class="panel-body">
                             <div class="interface-list">
-                                <div class="interface-row"><span class="if-name">lang0:</span> <span class="if-status if-up">UP</span> <span class="if-desc">English (Native)</span></div>
-                                <div class="interface-row"><span class="if-name">lang1:</span> <span class="if-status if-up">UP</span> <span class="if-desc">Arabic (Native)</span></div>
-                                <div class="interface-row"><span class="if-name">lang2:</span> <span class="if-status if-partial">PARTIAL</span> <span class="if-desc">French (Working Proficiency)</span></div>
-                                <div class="interface-row"><span class="if-name">lang3:</span> <span class="if-status if-partial">PARTIAL</span> <span class="if-desc">Spanish (Working Proficiency)</span></div>
+                                <div class="interface-row"><span class="if-name">English</span><span class="if-desc">Native</span></div>
+                                <div class="interface-row"><span class="if-name">Arabic</span><span class="if-desc">Native</span></div>
+                                <div class="interface-row"><span class="if-name">French</span><span class="if-desc">Working proficiency</span></div>
+                                <div class="interface-row"><span class="if-name">Spanish</span><span class="if-desc">Working proficiency</span></div>
                             </div>
                         </div>
                     </div>
@@ -545,7 +484,7 @@
                     <div class="panel panel-small">
                         <div class="panel-header">
                             <h2 class="panel-title">Certifications</h2>
-                            <span class="panel-subtitle">/etc/certs</span>
+                            <span class="panel-subtitle">Professional development</span>
                         </div>
                         <div class="panel-body cert-panel">
                             <div class="cert-badge">
@@ -565,7 +504,7 @@
                     <div class="panel panel-small">
                         <div class="panel-header">
                             <h2 class="panel-title">Focus Areas</h2>
-                            <span class="panel-subtitle">research interests</span>
+                            <span class="panel-subtitle">Research interests</span>
                         </div>
                         <div class="panel-body">
                             <div class="focus-tags">
@@ -585,9 +524,9 @@
             <!-- ==================== EDUCATION DASHBOARD ==================== -->
             <section class="dashboard" id="dashboard-education" aria-labelledby="education-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title" id="education-title" tabindex="-1"><span class="section-index">04 /</span> Education</h1>
+                    <h1 class="dashboard-title" id="education-title" tabindex="-1">Education</h1>
                     <div class="dashboard-actions">
-                        <span class="status-badge status-online"><span class="status-led"></span> /var/log/education</span>
+                        <span class="status-badge status-online"><span class="status-led"></span> Learning &amp; discovery</span>
                     </div>
                 </div>
 
@@ -595,23 +534,20 @@
                     <!-- education log -->
                     <div class="panel panel-full">
                         <div class="panel-header">
-                            <h2 class="panel-title">education log</h2>
-                            <span class="panel-subtitle">journalctl -u education --no-pager</span>
+                            <h2 class="panel-title">A foundation for what comes next.</h2>
+                            <span class="panel-subtitle">Education</span>
                         </div>
                         <div class="panel-body syslog-panel">
                             <div class="syslog-entry syslog-info">
                                 <span class="syslog-time">Aug 2025</span>
-                                <span class="syslog-level">LOAD</span>
-                                <span class="syslog-msg">kernel: Loading module <strong>ms_cs_utaustin</strong>... <span class="syslog-status-ok">GPA 4.0</span></span>
+                                <span class="syslog-msg"><strong>M.S. Computer Science</strong><span class="syslog-status-ok">GPA 4.0</span></span>
                             </div>
                             <div class="syslog-entry syslog-detail">
                                 <span class="syslog-time"></span>
-                                <span class="syslog-level"></span>
                                 <span class="syslog-msg">The University of Texas at Austin &mdash; M.S. Computer Science (Expected Dec 2028)</span>
                             </div>
                             <div class="syslog-entry syslog-detail">
                                 <span class="syslog-time"></span>
-                                <span class="syslog-level"></span>
                                 <span class="syslog-msg">Focus: Parallel Systems, Deep Learning</span>
                             </div>
 
@@ -619,12 +555,10 @@
 
                             <div class="syslog-entry syslog-success">
                                 <span class="syslog-time">May 2023</span>
-                                <span class="syslog-level">DONE</span>
-                                <span class="syslog-msg">kernel: Module <strong>bs_cs_rhodes</strong> loaded successfully &mdash; <span class="syslog-status-ok">GPA 3.87, Magna Cum Laude</span></span>
+                                <span class="syslog-msg"><strong>B.S. Computer Science</strong><span class="syslog-status-ok">GPA 3.87, Magna Cum Laude</span></span>
                             </div>
                             <div class="syslog-entry syslog-detail">
                                 <span class="syslog-time"></span>
-                                <span class="syslog-level"></span>
                                 <span class="syslog-msg">Rhodes College &mdash; B.S. Computer Science, Minor: Religious Studies (2019 &ndash; 2023)</span>
                             </div>
 
@@ -632,12 +566,10 @@
 
                             <div class="syslog-entry syslog-success">
                                 <span class="syslog-time">May 2019</span>
-                                <span class="syslog-level">DONE</span>
-                                <span class="syslog-msg">kernel: Module <strong>hs_kings_academy</strong> loaded &mdash; <span class="syslog-status-ok">GPA 3.86</span></span>
+                                <span class="syslog-msg"><strong>High School Diploma</strong><span class="syslog-status-ok">GPA 3.86</span></span>
                             </div>
                             <div class="syslog-entry syslog-detail">
                                 <span class="syslog-time"></span>
-                                <span class="syslog-level"></span>
                                 <span class="syslog-msg">King's Academy, Manja-Madaba, Jordan &mdash; High School Diploma</span>
                             </div>
 
@@ -645,12 +577,10 @@
 
                             <div class="syslog-entry syslog-info">
                                 <span class="syslog-time">Apr 2016</span>
-                                <span class="syslog-level">NET</span>
-                                <span class="syslog-msg">Remote node connection established: <strong>scotch_college_perth</strong> (Australia)</span>
+                                <span class="syslog-msg"><strong>Scotch College, Perth</strong> (Australia)</span>
                             </div>
                             <div class="syslog-entry syslog-detail">
                                 <span class="syslog-time"></span>
-                                <span class="syslog-level"></span>
                                 <span class="syslog-msg">Round Square Program Global Cultural Exchange &mdash; Study Abroad</span>
                             </div>
                         </div>
@@ -659,20 +589,20 @@
                     <!-- Coursework Modules -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">Coursework Modules</h2>
-                            <span class="panel-subtitle">lsmod | grep coursework</span>
+                            <h2 class="panel-title">Selected coursework</h2>
+                            <span class="panel-subtitle">Computer science</span>
                         </div>
                         <div class="panel-body module-list">
                             <div class="module-group">
-                                <h4 class="module-group-title">--- UT Austin (Graduate)</h4>
+                                <h4 class="module-group-title">UT Austin · Graduate</h4>
                                 <div class="module-items">
-                                    <span>parallel_systems</span><span>deep_learning</span>
+                                    <span>parallel systems</span><span>deep learning</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">--- Rhodes College (Undergraduate)</h4>
+                                <h4 class="module-group-title">Rhodes College · Undergraduate</h4>
                                 <div class="module-items">
-                                    <span>parallel_systems</span><span>distributed_systems</span><span>operating_systems</span><span>artificial_intelligence</span><span>automata_theory</span><span>computer_organization</span><span>programming_languages</span><span>data_structures_algorithms</span>
+                                    <span>parallel systems</span><span>distributed systems</span><span>operating systems</span><span>artificial intelligence</span><span>automata theory</span><span>computer organization</span><span>programming languages</span><span>data structures algorithms</span>
                                 </div>
                             </div>
                         </div>
@@ -682,7 +612,7 @@
                     <div class="panel panel-medium">
                         <div class="panel-header">
                             <h2 class="panel-title">Awards &amp; Honors</h2>
-                            <span class="panel-subtitle">achievements unlocked</span>
+                            <span class="panel-subtitle">Along the way</span>
                         </div>
                         <div class="panel-body">
                             <div class="awards-list">
@@ -704,7 +634,7 @@
             <!-- ==================== RESEARCH DASHBOARD ==================== -->
             <section class="dashboard" id="dashboard-research" aria-labelledby="research-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title" id="research-title" tabindex="-1"><span class="section-index">05 /</span> Research</h1>
+                    <h1 class="dashboard-title" id="research-title" tabindex="-1">Research</h1>
                     <div class="dashboard-actions">
                         <span class="status-badge status-online"><span class="status-led"></span> Publications &amp; Data Analysis</span>
                     </div>
@@ -715,20 +645,21 @@
                     <div class="panel panel-full">
                         <div class="panel-header">
                             <h2 class="panel-title">Publication Record</h2>
-                            <span class="panel-subtitle">SELECT * FROM publications ORDER BY year DESC</span>
+                            <span class="panel-subtitle">Peer-reviewed work</span>
                         </div>
                         <div class="panel-body publication-panel">
                             <div class="pub-venue">IEEE/RSJ IROS 2023 &bull; Detroit, MI, USA</div>
                             <h3 class="pub-title">Development and Evaluation of Exploratory Experiences to Facilitate Reasoning About Robotic Systems</h3>
                             <p class="pub-authors">S. Balali, M. Hudspeth, I. Afflerbach, H. Helgesen, J. McCurry, <strong>W. Abu Al-Afia</strong> et al.</p>
                             <div class="pub-abstract">
-                                <span class="pub-abstract-label">ABSTRACT:</span>
+                                <span class="pub-abstract-label">Abstract</span>
                                 This paper introduces a novel interactive approach &mdash; Exploratory Experiences &mdash; that aims to improve the ability of people to reason about the capabilities and limitations of robotic technology. We focus on two areas: robot navigation and object detection. We evaluate the Exploratory Experiences with a novel approach that measures the participant's ability to predict when the robot will fail.
                             </div>
                             <div class="pub-meta">
                                 <span class="pub-doi">DOI: 10.1109/IROS55552.2023.10342409</span>
                                 <span class="pub-pages">pp. 4107-4114</span>
                             </div>
+                            <a class="text-link pub-link" href="https://ieeexplore.ieee.org/document/10342409" target="_blank" rel="noopener">Read the paper <span aria-hidden="true">↗</span></a>
                         </div>
                     </div>
 
@@ -736,7 +667,7 @@
                     <div class="panel panel-medium">
                         <div class="panel-header">
                             <h2 class="panel-title">Research Keywords</h2>
-                            <span class="panel-subtitle">indexed terms</span>
+                            <span class="panel-subtitle">Areas of exploration</span>
                         </div>
                         <div class="panel-body">
                             <div class="focus-tags">
@@ -754,12 +685,12 @@
                     <!-- research profile -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">research profile</h2>
-                            <span class="panel-subtitle">curl -s https://ieeexplore.ieee.org</span>
+                            <h2 class="panel-title">Research profile</h2>
+                            <span class="panel-subtitle">IEEE Xplore</span>
                         </div>
                         <div class="panel-body">
                             <div class="datasource-card">
-                                <div class="datasource-status">external profile ↗</div>
+                                <div class="datasource-status">Elsewhere</div>
                                 <p class="datasource-url">ieeexplore.ieee.org/document/10342409</p>
                                 <a href="https://ieeexplore.ieee.org/document/10342409" target="_blank" rel="noopener" class="action-btn action-primary" style="margin-top: 16px;">
                                     <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -774,9 +705,9 @@
             <!-- ==================== PROJECTS DASHBOARD ==================== -->
             <section class="dashboard" id="dashboard-projects" aria-labelledby="projects-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title" id="projects-title" tabindex="-1"><span class="section-index">06 /</span> Projects</h1>
+                    <h1 class="dashboard-title" id="projects-title" tabindex="-1">Projects</h1>
                     <div class="dashboard-actions">
-                        <span class="status-badge status-online"><span class="status-led"></span> ~/projects</span>
+                        <span class="status-badge status-online"><span class="status-led"></span> Selected engineering work</span>
                     </div>
                 </div>
 
@@ -784,44 +715,44 @@
                     <!-- selected projects -->
                     <div class="panel panel-full">
                         <div class="panel-header">
-                            <h2 class="panel-title">selected projects</h2>
-                            <span class="panel-subtitle">engineering / selected work</span>
+                            <h2 class="panel-title">Selected projects</h2>
+                            <span class="panel-subtitle">Tools built for research</span>
                         </div>
                         <div class="panel-body">
                             <div class="service-grid">
                                 <div class="service-card" id="project-mlops-toolkit">
-                                    <div class="service-status">project</div>
-                                    <h4 class="service-name">mlops-toolkit</h4>
+                                    <div class="service-status">Engineering</div>
+                                    <h4 class="service-name">MLOps Toolkit</h4>
                                     <p class="service-desc">20,000-line MLOps Python package for low-code ML model training with comprehensive Jupyter notebooks</p>
                                     <div class="service-tags"><span>Python</span><span>MLOps</span><span>Jupyter</span></div>
                                 </div>
                                 <div class="service-card" id="project-hpc-monitoring-stack">
-                                    <div class="service-status">project</div>
-                                    <h4 class="service-name">hpc-monitoring-stack</h4>
+                                    <div class="service-status">Engineering</div>
+                                    <h4 class="service-name">HPC Monitoring</h4>
                                     <p class="service-desc">Prometheus + Grafana monitoring infrastructure for CPU, GPU, and Slurm job-level metrics</p>
                                     <div class="service-tags"><span>Prometheus</span><span>Grafana</span><span>Slurm</span></div>
                                 </div>
                                 <div class="service-card" id="project-ondemand-multi-cluster">
-                                    <div class="service-status">project</div>
-                                    <h4 class="service-name">ondemand-multi-cluster</h4>
+                                    <div class="service-status">Engineering</div>
+                                    <h4 class="service-name">Open OnDemand</h4>
                                     <p class="service-desc">Open OnDemand deployment spanning 4 cluster environments with LSF and Slurm support</p>
                                     <div class="service-tags"><span>Ruby</span><span>Open OnDemand</span><span>HPC</span></div>
                                 </div>
                                 <div class="service-card" id="project-cryosparc-fleet">
-                                    <div class="service-status">project</div>
-                                    <h4 class="service-name">cryosparc-fleet</h4>
+                                    <div class="service-status">Engineering</div>
+                                    <h4 class="service-name">CryoSPARC Fleet</h4>
                                     <p class="service-desc">19 CryoSPARC instances with On-The-Fly processing pipeline for structural biology research</p>
                                     <div class="service-tags"><span>CryoSPARC</span><span>Cryo-EM</span><span>Pipeline</span></div>
                                 </div>
                                 <div class="service-card service-archived" id="project-vr-patient-training">
-                                    <div class="service-status service-status-archived">archived</div>
-                                    <h4 class="service-name">vr-patient-training</h4>
+                                    <div class="service-status service-status-archived">Archived</div>
+                                    <h4 class="service-name">VR Patient Training</h4>
                                     <p class="service-desc">Unity + Meta SDK VR application for pediatric radiation oncology patient preparation</p>
                                     <div class="service-tags"><span>Unity</span><span>C#</span><span>VR</span></div>
                                 </div>
                                 <div class="service-card service-archived" id="project-alphafold-api">
-                                    <div class="service-status service-status-archived">archived</div>
-                                    <h4 class="service-name">alphafold-api</h4>
+                                    <div class="service-status service-status-archived">Archived</div>
+                                    <h4 class="service-name">AlphaFold API</h4>
                                     <p class="service-desc">REST API endpoint for AlphaFold-based protein structure prediction on HPC</p>
                                     <div class="service-tags"><span>Python</span><span>REST</span><span>AlphaFold</span></div>
                                 </div>
@@ -832,12 +763,12 @@
                     <!-- GitHub -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">source code</h2>
+                            <h2 class="panel-title">More on GitHub</h2>
                             <span class="panel-subtitle">github.com/walidabualafia</span>
                         </div>
                         <div class="panel-body">
                             <div class="datasource-card">
-                                <div class="datasource-status">external profile ↗</div>
+                                <div class="datasource-status">Elsewhere</div>
                                 <p class="datasource-url">github.com/walidabualafia</p>
                                 <p class="datasource-note">Distributed systems, HPC tools, system-level programming, and more</p>
                                 <a href="https://github.com/walidabualafia" target="_blank" rel="noopener" class="action-btn action-primary" style="margin-top: 16px;">
@@ -854,9 +785,9 @@
             <!-- ==================== CONTACT DASHBOARD ==================== -->
             <section class="dashboard" id="dashboard-contact" aria-labelledby="contact-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title" id="contact-title" tabindex="-1"><span class="section-index">07 /</span> Contact</h1>
+                    <h1 class="dashboard-title" id="contact-title" tabindex="-1">Contact</h1>
                     <div class="dashboard-actions">
-                        <span class="status-badge status-online"><span class="status-led"></span> ifconfig &amp;&amp; ping -c 1</span>
+                        <span class="status-badge status-online"><span class="status-led"></span> Start a conversation</span>
                     </div>
                 </div>
 
@@ -864,14 +795,14 @@
                     <!-- get in touch -->
                     <div class="panel panel-full">
                         <div class="panel-header">
-                            <h2 class="panel-title">get in touch</h2>
-                            <span class="panel-subtitle">ip addr show</span>
+                            <h2 class="panel-title">Get in touch</h2>
+                            <span class="panel-subtitle">Email &amp; elsewhere</span>
                         </div>
                         <div class="panel-body">
                             <div class="network-interfaces">
                                 <a href="mailto:walid@utexas.edu" class="net-interface">
                                     <div class="net-if-header">
-                                        <span class="net-if-name">eth0: email</span>
+                                        <span class="net-if-name">Email</span>
                                         <span class="if-status if-up" aria-hidden="true">↗</span>
                                     </div>
                                     <div class="net-if-body">
@@ -881,7 +812,7 @@
                                 </a>
                                 <a href="https://github.com/walidabualafia" target="_blank" rel="noopener" class="net-interface">
                                     <div class="net-if-header">
-                                        <span class="net-if-name">eth1: github</span>
+                                        <span class="net-if-name">GitHub</span>
                                         <span class="if-status if-up" aria-hidden="true">↗</span>
                                     </div>
                                     <div class="net-if-body">
@@ -891,7 +822,7 @@
                                 </a>
                                 <a href="https://www.linkedin.com/in/abualafia" target="_blank" rel="noopener" class="net-interface">
                                     <div class="net-if-header">
-                                        <span class="net-if-name">eth2: linkedin</span>
+                                        <span class="net-if-name">LinkedIn</span>
                                         <span class="if-status if-up" aria-hidden="true">↗</span>
                                     </div>
                                     <div class="net-if-body">
@@ -906,8 +837,8 @@
                     <!-- curriculum vitae -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">curriculum vitae</h2>
-                            <span class="panel-subtitle">build output</span>
+                            <h2 class="panel-title">Curriculum vitae</h2>
+                            <span class="panel-subtitle">The full picture</span>
                         </div>
                         <div class="panel-body">
                             <div class="artifact-card">
@@ -915,8 +846,8 @@
                                     <svg aria-hidden="true" focusable="false" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                 </div>
                                 <div class="artifact-info">
-                                    <h4>abualafia-curriculum-vitae.pdf</h4>
-                                    <p>curriculum vitae · pdf</p>
+                                    <h4>Walid Abu Al-Afia</h4>
+                                    <p>Curriculum vitae · PDF</p>
                                 </div>
                                 <a href="abualafia-curriculum-vitae.pdf" download class="action-btn action-primary">
                                     <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -929,15 +860,15 @@
                     <!-- Location -->
                     <div class="panel panel-small">
                         <div class="panel-header">
-                            <h2 class="panel-title">location</h2>
-                            <span class="panel-subtitle">hostname --fqdn</span>
+                            <h2 class="panel-title">Location</h2>
+                            <span class="panel-subtitle">Based in Memphis</span>
                         </div>
                         <div class="panel-body">
                             <div class="location-info">
                                 <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                                 <div>
                                     <p class="location-primary">Memphis, TN</p>
-                                    <p class="location-secondary">Open to Relocation</p>
+                                    <p class="location-secondary">Open to relocation</p>
                                     <p class="location-origin">Originally from Amman, Jordan</p>
                                 </div>
                             </div>
@@ -946,7 +877,7 @@
                 </div>
             </section>
 
-        <footer class="site-footer"><span>walid@portfolio:~$ <span class="footer-cursor" aria-hidden="true">▌</span></span><button type="button" id="shortcuts-btn">keyboard shortcuts <kbd>?</kbd></button><span>built with curiosity.</span></footer>
+        <footer class="site-footer"><a href="#/overview">walid abu al-afia<span class="name-period">.</span></a><span>Built with curiosity.</span><div class="footer-tools"><button type="button" data-open-terminal><span aria-hidden="true">&gt;_</span> Open a shell</button><button type="button" id="shortcuts-btn" aria-label="Keyboard shortcuts"><kbd>?</kbd></button></div></footer>
         </main><!-- /main-content -->
 
         <!-- TERMINAL MODAL -->
@@ -965,7 +896,7 @@
                 <div class="terminal-body" id="terminal-body">
                     <div class="terminal-output" id="terminal-output" role="log" aria-live="polite" aria-relevant="additions">
                         <div class="terminal-welcome">
-                            <pre class="terminal-ascii">
+                            <pre class="terminal-ascii" aria-hidden="true">
  __      __         _   _       _
  \ \    / /  __ _  | | (_)   __| |
   \ \/\/ /  / _` | | | | |  / _` |
@@ -985,14 +916,14 @@
         <!-- Keyboard Shortcuts Overlay -->
         <div class="shortcuts-overlay" id="shortcuts-overlay" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
             <div class="shortcuts-modal">
-                <h3 id="shortcuts-title">keyboard shortcuts</h3><button class="shortcuts-close" type="button" aria-label="close keyboard shortcuts">×</button>
+                <h3 id="shortcuts-title">Keyboard shortcuts</h3><button class="shortcuts-close" type="button" aria-label="close keyboard shortcuts">×</button>
                 <div class="shortcut-list">
                     <div class="shortcut-item"><kbd>t</kbd> <span>Open terminal</span></div>
-                    <div class="shortcut-item"><kbd>1</kbd>-<kbd>7</kbd> <span>Navigate dashboards</span></div>
+                    <div class="shortcut-item"><kbd>1</kbd>-<kbd>7</kbd> <span>Navigate pages</span></div>
                     <div class="shortcut-item"><kbd>?</kbd> <span>Toggle this help</span></div>
                     <div class="shortcut-item"><kbd>Esc</kbd> <span>Close overlays</span></div>
                 </div>
-                <p class="shortcuts-dismiss">press esc to dismiss</p>
+                <p class="shortcuts-dismiss">Press Esc to dismiss</p>
             </div>
         </div>
 
@@ -1002,7 +933,7 @@
     <script src="js/router.js"></script>
     <script src="js/panels.js"></script>
     <script src="js/stack.js"></script>
-    <script src="js/terminal.js"></script>
+    <script src="js/terminal.js?v=20260909-terminal-2"></script>
     <script src="js/eggs.js"></script>
     <script src="js/app.js"></script>
 </body>
