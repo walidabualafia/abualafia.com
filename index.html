@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Walid Abu Al-Afia | HPC Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b100e">
+    <link rel="canonical" href="https://abualafia.com/">
+    <title>walid abu al-afia / infrastructure</title>
     <meta name="description" content="Walid Abu Al-Afia - Computational Engineer at St. Jude Children's Research Hospital and Master's student in Computer Science at UT Austin. Specializing in high-performance computing, MLOps, and AI infrastructure.">
     <meta name="keywords" content="Walid Abu Al-Afia, computational engineer, HPC, high performance computing, St. Jude, UT Austin, computer science, MLOps, AI infrastructure">
     <meta name="author" content="Walid Abu Al-Afia">
@@ -11,17 +13,21 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://abualafia.com/">
-    <meta property="og:title" content="Walid Abu Al-Afia | HPC Dashboard">
+    <meta property="og:title" content="walid abu al-afia / infrastructure">
+    <meta property="og:image" content="https://abualafia.com/assets/icons/icon-512.png">
+    <meta property="og:image:alt" content="Walid’s mint w monogram">
     <meta property="og:description" content="Computational Engineer at St. Jude Children's Research Hospital and Master's student in Computer Science at UT Austin.">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:card" content="summary">
     <meta property="twitter:url" content="https://abualafia.com/">
-    <meta property="twitter:title" content="Walid Abu Al-Afia | HPC Dashboard">
+    <meta property="twitter:title" content="walid abu al-afia / infrastructure">
+    <meta property="twitter:image" content="https://abualafia.com/assets/icons/icon-512.png">
     <meta property="twitter:description" content="Computational Engineer at St. Jude Children's Research Hospital and Master's student in Computer Science at UT Austin.">
 
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="apple-touch-icon" href="favicon.svg">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +35,6 @@
 
     <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/boot.css">
     <link rel="stylesheet" href="css/dashboards.css">
     <link rel="stylesheet" href="css/terminal.css">
     <link rel="stylesheet" href="css/responsive.css">
@@ -49,10 +54,6 @@
       "alumniOf": [
         {
           "@type": "Organization",
-          "name": "University of Texas at Austin"
-        },
-        {
-          "@type": "Organization",
           "name": "Rhodes College"
         }
       ],
@@ -60,191 +61,192 @@
     }
     </script>
 
-    <noscript>
-        <style>.boot-screen, .app-shell { display: none !important; }</style>
-    </noscript>
+    <noscript><style>.dashboard, .squeue-detail { display: block; } .sidebar-toggle, #shortcuts-btn, .terminal-launch, .sidebar-footer, .topbar-terminal-btn, .stack-trace, .stack-playback { display: none !important; }</style></noscript>
 </head>
 <body>
-    <!-- ==================== BOOT SCREEN ==================== -->
-    <div class="boot-screen" id="boot-screen">
-        <div class="boot-container">
-            <div class="boot-output" id="boot-output"></div>
-            <div class="boot-skip">Press any key or click to skip</div>
-        </div>
-    </div>
-
+    <a class="skip-link" href="#main-content">skip to content</a>
     <!-- ==================== APP SHELL ==================== -->
-    <div class="app-shell" id="app-shell" style="display:none;">
+    <div class="app-shell" id="app-shell">
 
         <!-- TOP BAR -->
         <header class="topbar">
             <div class="topbar-left">
-                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="toggle navigation labels" aria-controls="sidebar" aria-expanded="true">
+                    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                 </button>
-                <div class="topbar-logo" id="topbar-logo">
+                <a class="topbar-logo" id="topbar-logo" href="#/overview" aria-label="walid, overview">
                     <span class="logo-prompt">walid</span><span class="logo-at">@</span><span class="logo-host">cluster</span><span class="logo-colon">:</span><span class="logo-path">~</span><span class="logo-dollar">$</span>
-                </div>
+                </a>
                 <div class="topbar-breadcrumb">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
                     <span id="breadcrumb-text">Overview</span>
                 </div>
             </div>
             <div class="topbar-right">
                 <div class="topbar-time-range" id="time-range">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span>Career: 2018 &ndash; Present</span>
+                    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>portfolio / personal</span>
                 </div>
                 <button class="topbar-terminal-btn" id="topbar-terminal-btn" aria-label="Open terminal">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                    <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
                 </button>
                 <div class="topbar-avatar">
-                    <img src="profile.png" alt="Walid" width="32" height="32">
+                    <img src="assets/icons/icon-192.png" alt="w" width="32" height="32">
                 </div>
             </div>
         </header>
 
         <!-- SIDEBAR -->
-        <nav class="sidebar" id="sidebar">
+        <nav class="sidebar expanded" id="sidebar" aria-label="primary navigation">
             <div class="sidebar-nav">
-                <a href="#/overview" class="sidebar-link active" data-page="overview" data-tooltip="Overview">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                <a href="#/overview" class="sidebar-link active" data-page="overview" data-tooltip="Overview" aria-label="overview">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                     <span class="sidebar-label">Overview</span>
                 </a>
-                <a href="#/experience" class="sidebar-link" data-page="experience" data-tooltip="Experience">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                <a href="#/experience" class="sidebar-link" data-page="experience" data-tooltip="Experience" aria-label="experience">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
                     <span class="sidebar-label">Experience</span>
                 </a>
-                <a href="#/skills" class="sidebar-link" data-page="skills" data-tooltip="Skills">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <a href="#/skills" class="sidebar-link" data-page="skills" data-tooltip="Skills" aria-label="skills">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
                     <span class="sidebar-label">Skills</span>
                 </a>
-                <a href="#/education" class="sidebar-link" data-page="education" data-tooltip="Education">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+                <a href="#/education" class="sidebar-link" data-page="education" data-tooltip="Education" aria-label="education">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
                     <span class="sidebar-label">Education</span>
                 </a>
-                <a href="#/research" class="sidebar-link" data-page="research" data-tooltip="Research">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <a href="#/research" class="sidebar-link" data-page="research" data-tooltip="Research" aria-label="research">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                     <span class="sidebar-label">Research</span>
                 </a>
-                <a href="#/projects" class="sidebar-link" data-page="projects" data-tooltip="Projects">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <a href="#/projects" class="sidebar-link" data-page="projects" data-tooltip="Projects" aria-label="projects">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                     <span class="sidebar-label">Projects</span>
                 </a>
-                <a href="#/contact" class="sidebar-link" data-page="contact" data-tooltip="Contact">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <a href="#/contact" class="sidebar-link" data-page="contact" data-tooltip="Contact" aria-label="contact">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                     <span class="sidebar-label">Contact</span>
                 </a>
             </div>
             <div class="sidebar-footer">
-                <a href="#" class="sidebar-link" id="sidebar-terminal-btn" data-tooltip="Terminal">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-                    <span class="sidebar-label">Terminal</span>
-                </a>
+                <button type="button" class="sidebar-link" id="sidebar-terminal-btn" data-tooltip="terminal" aria-label="open terminal">
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                    <span class="sidebar-label">terminal <kbd>t</kbd></span>
+                </button>
             </div>
         </nav>
 
         <!-- MOBILE BOTTOM NAV -->
-        <nav class="mobile-nav" id="mobile-nav">
+        <nav class="mobile-nav" id="mobile-nav" aria-label="mobile navigation">
             <a href="#/overview" class="mobile-nav-link active" data-page="overview">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                 <span>Overview</span>
             </a>
             <a href="#/experience" class="mobile-nav-link" data-page="experience">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
                 <span>Work</span>
             </a>
             <a href="#/skills" class="mobile-nav-link" data-page="skills">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
                 <span>Skills</span>
             </a>
             <a href="#/education" class="mobile-nav-link" data-page="education">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
                 <span>Edu</span>
             </a>
-            <a href="#" class="mobile-nav-link mobile-nav-more" id="mobile-more-btn">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
-                <span>More</span>
-            </a>
+            <button type="button" class="mobile-nav-link mobile-nav-more" id="mobile-more-btn" aria-expanded="false" aria-controls="mobile-more-menu">
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                <span>more</span>
+            </button>
         </nav>
         <div class="mobile-more-menu" id="mobile-more-menu">
             <a href="#/research" class="mobile-more-link" data-page="research">Research</a>
             <a href="#/projects" class="mobile-more-link" data-page="projects">Projects</a>
             <a href="#/contact" class="mobile-more-link" data-page="contact">Contact</a>
-            <a href="#" class="mobile-more-link" id="mobile-terminal-btn">Terminal</a>
+            <button type="button" class="mobile-more-link" id="mobile-terminal-btn">terminal</button>
         </div>
 
         <!-- MAIN CONTENT -->
-        <main class="main-content" id="main-content">
+        <main class="main-content" id="main-content" tabindex="-1">
 
             <!-- ==================== OVERVIEW DASHBOARD ==================== -->
-            <section class="dashboard active" id="dashboard-overview">
+            <section class="dashboard active" id="dashboard-overview" aria-labelledby="overview-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title">System Overview</h1>
-                    <div class="dashboard-actions">
-                        <span class="status-badge status-online"><span class="status-led"></span> All Systems Operational</span>
+                    <h1 class="dashboard-title" id="overview-title" tabindex="-1"><span class="section-index">01 /</span> overview</h1>
+                    <span class="page-context">a personal infrastructure dashboard</span>
+                </div>
+                <div class="overview-hero">
+                    <div class="hero-identity" id="profile">
+                        <p class="eyebrow"><span class="prompt-symbol">&gt;_</span> whoami</p>
+                        <h2 class="identity-name">walid<br>abu al-afia<span class="name-period">.</span></h2>
+                        <p class="hero-statement">building the systems<br>behind the science<span class="text-cursor" aria-hidden="true">_</span></p>
+                        <div class="hero-profile">
+                            <img src="profile.png" alt="Walid Abu Al-Afia" width="44" height="44">
+                            <div><p class="identity-title">Computational Engineer</p><p class="identity-org">St. Jude Children's Research Hospital</p></div>
+                        </div>
+                        <p class="identity-subtitle">M.S. Computer Science student · UT Austin</p>
+                        <p class="hero-location">memphis, tn <span aria-hidden="true">/</span> originally from amman, jordan</p>
+                        <div class="hero-actions">
+                            <a class="action-btn action-primary" href="#/experience">explore my work <span aria-hidden="true">↗</span></a>
+                            <a class="text-link" href="abualafia-curriculum-vitae.pdf" download>download cv <span aria-hidden="true">↓</span></a>
+                        </div>
+                        <button class="terminal-launch" type="button" data-open-terminal><span aria-hidden="true">$</span> curious? open a shell <kbd>t</kbd></button>
+                    </div>
+                    <div class="stack-panel" aria-labelledby="stack-title">
+                        <div class="stack-heading"><span class="eyebrow">system / architecture</span><span class="stack-indicator" aria-hidden="true">[ 05 layers ]</span></div>
+                        <h2 id="stack-title">the whole stack<span>.</span></h2>
+                        <p class="stack-intro">from compute to the tools that make it useful.</p>
+                        <div class="stack-layers" aria-label="explore infrastructure layers">
+                            <button class="stack-layer" type="button" data-layer="tools" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">05</span><span class="layer-icon" aria-hidden="true">&gt;_</span><span class="layer-name">software &amp; tools</span><span class="layer-tag">python · agents</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer" type="button" data-layer="models" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">04</span><span class="layer-icon" aria-hidden="true">◇</span><span class="layer-name">models &amp; workflows</span><span class="layer-tag">mlops · apis</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer" type="button" data-layer="orchestration" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">03</span><span class="layer-icon" aria-hidden="true">⇄</span><span class="layer-name">orchestration</span><span class="layer-tag">slurm · containers</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer" type="button" data-layer="storage" aria-pressed="false" aria-controls="stack-detail"><span class="layer-number">02</span><span class="layer-icon" aria-hidden="true">≡</span><span class="layer-name">storage &amp; data</span><span class="layer-tag">scientific pipelines</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                            <button class="stack-layer selected" type="button" data-layer="compute" aria-pressed="true" aria-controls="stack-detail"><span class="layer-number">01</span><span class="layer-icon" aria-hidden="true">▦</span><span class="layer-name">compute</span><span class="layer-tag">cpu · gpu · hpc</span><span class="layer-arrow" aria-hidden="true">↗</span></button>
+                        </div>
+                        <div class="stack-detail" id="stack-detail" role="region" aria-live="polite" aria-atomic="true">
+                            <span class="detail-path" id="stack-path">~/stack/compute</span>
+                            <p id="stack-description">HPC and scientific computing across six cluster environments.</p>
+                            <a href="#/experience" class="text-link" id="stack-link">explore experience <span aria-hidden="true">↗</span></a>
+                        </div>
+                        <div class="stack-footer"><span>select a layer to explore</span><button class="stack-trace" id="stack-trace" type="button"><span aria-hidden="true">▶</span> trace a workload</button></div>
+                        <p class="stack-playback" id="stack-playback" role="status"></p>
                     </div>
                 </div>
-
-                <div class="panel-grid">
-                    <!-- System Identity -->
-                    <div class="panel panel-wide">
-                        <div class="panel-header">
-                            <h2 class="panel-title">System Identity</h2>
-                            <span class="panel-subtitle">whoami</span>
-                        </div>
-                        <div class="panel-body identity-panel">
-                            <div class="identity-avatar">
-                                <img src="profile.png" alt="Walid Abu Al-Afia" width="80" height="80">
-                                <span class="identity-status-dot"></span>
-                            </div>
-                            <div class="identity-info">
-                                <h3 class="identity-name">Walid Abu Al-Afia</h3>
-                                <p class="identity-title">Computational Engineer @ St. Jude Children's Research Hospital</p>
-                                <p class="identity-subtitle">M.S. Computer Science @ The University of Texas at Austin</p>
-                                <div class="identity-meta">
-                                    <span class="identity-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Memphis, TN</span>
-                                    <span class="identity-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Originally from Amman, Jordan</span>
-                                    <span class="identity-tag"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg> NVIDIA Certified: AI Infrastructure &amp; Operations</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+                <div class="section-heading"><h2>infrastructure, in numbers</h2><span>scope of work / st. jude</span></div>
+                <div class="metrics-grid">
                     <!-- Cluster Resources - 4 stat cards -->
                     <div class="panel panel-stat">
                         <div class="panel-header"><h2 class="panel-title">CPU Cores</h2></div>
                         <div class="panel-body stat-body">
-                            <span class="stat-value" data-count="55000">0</span><span class="stat-plus">+</span>
-                            <div class="stat-sparkline" data-type="cores"></div>
+                            <span class="stat-value">55,000</span><span class="stat-plus">+</span>
                             <span class="stat-label">across 6 clusters</span>
                         </div>
                     </div>
                     <div class="panel panel-stat">
                         <div class="panel-header"><h2 class="panel-title">GPUs</h2></div>
                         <div class="panel-body stat-body">
-                            <span class="stat-value" data-count="2500">0</span><span class="stat-plus">+</span>
-                            <div class="stat-sparkline" data-type="gpus"></div>
+                            <span class="stat-value">2,500</span><span class="stat-plus">+</span>
                             <span class="stat-label">managed &amp; allocated</span>
                         </div>
                     </div>
                     <div class="panel panel-stat">
                         <div class="panel-header"><h2 class="panel-title">Cluster Environments</h2></div>
                         <div class="panel-body stat-body">
-                            <span class="stat-value" data-count="6">0</span>
-                            <div class="stat-sparkline" data-type="clusters"></div>
+                            <span class="stat-value">6</span>
                             <span class="stat-label">HPC &amp; SCCE clusters</span>
                         </div>
                     </div>
                     <div class="panel panel-stat">
                         <div class="panel-header"><h2 class="panel-title">Data Migrated</h2></div>
                         <div class="panel-body stat-body">
-                            <span class="stat-value" data-count="30">0</span><span class="stat-plus"> PB</span>
-                            <div class="stat-sparkline" data-type="data"></div>
+                            <span class="stat-value">30</span><span class="stat-plus"> PB</span>
                             <span class="stat-label">cryo-EM/ET imaging data</span>
                         </div>
                     </div>
 
+                </div>
+                <div class="section-heading"><h2>currently &amp; along the way</h2><a class="text-link" href="#/experience">full experience ↗</a></div>
+                <div class="panel-grid overview-details">
                     <!-- Active Roles -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
@@ -268,61 +270,21 @@
                                 <span class="status-badge status-running"><span class="status-led"></span> RUNNING</span>
                                 <span class="role-name">M.S. Computer Science</span>
                                 <span class="role-org">UT Austin</span>
-                                <span class="role-date">Aug 2025 &ndash; Dec 2028</span>
+                                <span class="role-date">Aug 2025 &ndash; Dec 2028 (expected)</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Quick Actions -->
+                    <!-- milestones -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">Quick Actions</h2>
+                            <h2 class="panel-title">milestones</h2>
+                            <span class="panel-subtitle">/var/log/career</span>
                         </div>
-                        <div class="panel-body quick-actions">
-                            <a href="abualafia-curriculum-vitae.pdf" download class="action-btn action-primary">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                                Download CV
-                            </a>
-                            <a href="https://github.com/walidabualafia" target="_blank" rel="noopener" class="action-btn">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                                GitHub
-                            </a>
-                            <a href="https://www.linkedin.com/in/abualafia" target="_blank" rel="noopener" class="action-btn">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                                LinkedIn
-                            </a>
-                            <a href="mailto:walid@utexas.edu" class="action-btn">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                                Email
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- System Uptime -->
-                    <div class="panel panel-small">
-                        <div class="panel-header">
-                            <h2 class="panel-title">System Uptime</h2>
-                            <span class="panel-subtitle">since June 2022</span>
-                        </div>
-                        <div class="panel-body uptime-body">
-                            <div class="uptime-counter" id="uptime-counter">
-                                <div class="uptime-unit"><span class="uptime-val" id="uptime-years">0</span><span class="uptime-label">years</span></div>
-                                <div class="uptime-unit"><span class="uptime-val" id="uptime-months">0</span><span class="uptime-label">months</span></div>
-                                <div class="uptime-unit"><span class="uptime-val" id="uptime-days">0</span><span class="uptime-label">days</span></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Recent Events -->
-                    <div class="panel panel-tall">
-                        <div class="panel-header">
-                            <h2 class="panel-title">Recent Events</h2>
-                            <span class="panel-subtitle">tail -f /var/log/career</span>
-                        </div>
-                        <div class="panel-body event-log">
+                        <div class="panel-body event-log" tabindex="0" role="region" aria-label="career milestones">
                             <div class="event-entry"><span class="event-time">[2025-08]</span> <span class="event-text">Started M.S. Computer Science at UT Austin</span></div>
                             <div class="event-entry"><span class="event-time">[2025-01]</span> <span class="event-text">NVIDIA Certified Associate: AI Infrastructure &amp; Operations</span></div>
-                            <div class="event-entry"><span class="event-time">[2024-05]</span> <span class="event-text">Promoted to Computational Engineer II</span></div>
+                            <div class="event-entry"><span class="event-time">[2024-05]</span> <span class="event-text">Started Computational Engineer role</span></div>
                             <div class="event-entry"><span class="event-time">[2024-03]</span> <span class="event-text">Completed 30 PB cryo-EM data migration</span></div>
                             <div class="event-entry"><span class="event-time">[2024-01]</span> <span class="event-text">Piloted AI Agent adoption across HPC clusters</span></div>
                             <div class="event-entry"><span class="event-time">[2023-10]</span> <span class="event-text">Published at IEEE/RSJ IROS 2023</span></div>
@@ -333,23 +295,24 @@
                         </div>
                     </div>
                 </div>
+                <a class="overview-contact" href="#/contact"><span>let’s connect<span class="name-period">.</span></span><span aria-hidden="true">↗</span></a>
             </section>
 
             <!-- ==================== EXPERIENCE DASHBOARD ==================== -->
-            <section class="dashboard" id="dashboard-experience">
+            <section class="dashboard" id="dashboard-experience" aria-labelledby="experience-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title">Experience</h1>
+                    <h1 class="dashboard-title" id="experience-title" tabindex="-1"><span class="section-index">02 /</span> Experience</h1>
                     <div class="dashboard-actions">
                         <span class="status-badge status-online"><span class="status-led"></span> squeue -u walid</span>
                     </div>
                 </div>
 
                 <div class="panel-grid">
-                    <!-- Job Queue -->
+                    <!-- work history -->
                     <div class="panel panel-full">
                         <div class="panel-header">
-                            <h2 class="panel-title">Job Queue</h2>
-                            <span class="panel-subtitle">squeue -u walid --format="%.8i %.12P %.30j %.8T %.12M %.6D"</span>
+                            <h2 class="panel-title">work history</h2>
+                            <span class="panel-subtitle">select a role to read more</span>
                         </div>
                         <div class="panel-body">
                             <div class="squeue-table">
@@ -362,14 +325,14 @@
                                     <span class="sq-col sq-nodes">NODES</span>
                                 </div>
 
-                                <div class="squeue-row expandable" data-job="job-ce2">
+                                <button type="button" class="squeue-row expandable" data-job="job-ce2" aria-expanded="false" aria-controls="job-ce2">
                                     <span class="sq-col sq-id">100006</span>
                                     <span class="sq-col sq-partition">st-jude</span>
                                     <span class="sq-col sq-name">computational_engineer</span>
                                     <span class="sq-col sq-state"><span class="state-running">RUNNING</span></span>
                                     <span class="sq-col sq-time">May 2024 &ndash; Pres</span>
                                     <span class="sq-col sq-nodes">6</span>
-                                </div>
+                                </button>
                                 <div class="squeue-detail" id="job-ce2">
                                     <div class="job-stdout">
                                         <div class="job-stdout-header">$ cat slurm-100006.out</div>
@@ -381,20 +344,20 @@
                                             <li>Expanded Open OnDemand from single to multi-cluster deployment spanning 4 environments (Slurm HPC, SCCE/GDPR, colocation, main HPC)</li>
                                             <li>Led SCCE cluster (GDPR-compliant) and Slurm HPC Model Training cluster implementation</li>
                                             <li>Sole resource for 19 CryoSPARC instances; built On-The-Fly cryo-EM/ET processing pipeline</li>
-                                            <li>Conducted 4-month, 30 PB data migration to dedicated Imaging Storage system</li>
+                                            <li id="evidence-storage">Conducted 4-month, 30 PB data migration to dedicated Imaging Storage system</li>
                                             <li>Transformed module installation system from bare-metal to container-based builds</li>
                                         </ul>
                                     </div>
                                 </div>
 
-                                <div class="squeue-row expandable" data-job="job-coord">
+                                <button type="button" class="squeue-row expandable" data-job="job-coord" aria-expanded="false" aria-controls="job-coord">
                                     <span class="sq-col sq-id">100005</span>
                                     <span class="sq-col sq-partition">st-jude</span>
                                     <span class="sq-col sq-name">is_internship_coordinator</span>
                                     <span class="sq-col sq-state"><span class="state-running">RUNNING</span></span>
                                     <span class="sq-col sq-time">May 2023 &ndash; Pres</span>
                                     <span class="sq-col sq-nodes">1</span>
-                                </div>
+                                </button>
                                 <div class="squeue-detail" id="job-coord">
                                     <div class="job-stdout">
                                         <div class="job-stdout-header">$ cat slurm-100005.out</div>
@@ -407,14 +370,14 @@
                                     </div>
                                 </div>
 
-                                <div class="squeue-row expandable" data-job="job-ce1">
+                                <button type="button" class="squeue-row expandable" data-job="job-ce1" aria-expanded="false" aria-controls="job-ce1">
                                     <span class="sq-col sq-id">100004</span>
                                     <span class="sq-col sq-partition">st-jude</span>
                                     <span class="sq-col sq-name">computational_engineer_i</span>
                                     <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
                                     <span class="sq-col sq-time">May 2023 &ndash; May 2024</span>
                                     <span class="sq-col sq-nodes">4</span>
-                                </div>
+                                </button>
                                 <div class="squeue-detail" id="job-ce1">
                                     <div class="job-stdout">
                                         <div class="job-stdout-header">$ cat slurm-100004.out</div>
@@ -428,14 +391,14 @@
                                     </div>
                                 </div>
 
-                                <div class="squeue-row expandable" data-job="job-student">
+                                <button type="button" class="squeue-row expandable" data-job="job-student" aria-expanded="false" aria-controls="job-student">
                                     <span class="sq-col sq-id">100003</span>
                                     <span class="sq-col sq-partition">st-jude</span>
                                     <span class="sq-col sq-name">hpc_engineering_student</span>
                                     <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
                                     <span class="sq-col sq-time">Sep 2022 &ndash; May 2023</span>
                                     <span class="sq-col sq-nodes">2</span>
-                                </div>
+                                </button>
                                 <div class="squeue-detail" id="job-student">
                                     <div class="job-stdout">
                                         <div class="job-stdout-header">$ cat slurm-100003.out</div>
@@ -448,14 +411,14 @@
                                     </div>
                                 </div>
 
-                                <div class="squeue-row expandable" data-job="job-intern">
+                                <button type="button" class="squeue-row expandable" data-job="job-intern" aria-expanded="false" aria-controls="job-intern">
                                     <span class="sq-col sq-id">100002</span>
                                     <span class="sq-col sq-partition">st-jude</span>
                                     <span class="sq-col sq-name">hpc_research_intern</span>
                                     <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
                                     <span class="sq-col sq-time">Jun 2022 &ndash; Aug 2022</span>
                                     <span class="sq-col sq-nodes">1</span>
-                                </div>
+                                </button>
                                 <div class="squeue-detail" id="job-intern">
                                     <div class="job-stdout">
                                         <div class="job-stdout-header">$ cat slurm-100002.out</div>
@@ -467,14 +430,14 @@
                                     </div>
                                 </div>
 
-                                <div class="squeue-row expandable" data-job="job-rhodes">
+                                <button type="button" class="squeue-row expandable" data-job="job-rhodes" aria-expanded="false" aria-controls="job-rhodes">
                                     <span class="sq-col sq-id">100001</span>
                                     <span class="sq-col sq-partition">rhodes</span>
                                     <span class="sq-col sq-name">cs_tutor_and_admin</span>
                                     <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
                                     <span class="sq-col sq-time">Aug 2020 &ndash; May 2023</span>
                                     <span class="sq-col sq-nodes">1</span>
-                                </div>
+                                </button>
                                 <div class="squeue-detail" id="job-rhodes">
                                     <div class="job-stdout">
                                         <div class="job-stdout-header">$ cat slurm-100001.out</div>
@@ -487,14 +450,14 @@
                                     </div>
                                 </div>
 
-                                <div class="squeue-row expandable" data-job="job-intrasoft">
+                                <button type="button" class="squeue-row expandable" data-job="job-intrasoft" aria-expanded="false" aria-controls="job-intrasoft">
                                     <span class="sq-col sq-id">100000</span>
                                     <span class="sq-col sq-partition">intrasoft</span>
                                     <span class="sq-col sq-name">data_science_intern</span>
                                     <span class="sq-col sq-state"><span class="state-completed">COMPLETED</span></span>
                                     <span class="sq-col sq-time">Jun 2018 &ndash; Aug 2018</span>
                                     <span class="sq-col sq-nodes">1</span>
-                                </div>
+                                </button>
                                 <div class="squeue-detail" id="job-intrasoft">
                                     <div class="job-stdout">
                                         <div class="job-stdout-header">$ cat slurm-100000.out</div>
@@ -509,106 +472,19 @@
                         </div>
                     </div>
 
-                    <!-- Resource Allocation Timeline -->
-                    <div class="panel panel-full">
-                        <div class="panel-header">
-                            <h2 class="panel-title">Resource Allocation Timeline</h2>
-                            <span class="panel-subtitle">sacct --starttime=2018-06-01 --format=JobName,Start,End,State</span>
-                        </div>
-                        <div class="panel-body">
-                            <div class="timeline-chart" id="timeline-chart">
-                                <div class="timeline-labels">
-                                    <span>2018</span><span>2019</span><span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span>
-                                </div>
-                                <div class="timeline-rows">
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">INTRASOFT</span>
-                                        <div class="timeline-bar" style="left: 0%; width: 3%;" data-state="completed"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">CS Tutor</span>
-                                        <div class="timeline-bar" style="left: 27%; width: 34%;" data-state="completed"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">Research Fellow</span>
-                                        <div class="timeline-bar" style="left: 32%; width: 15%;" data-state="completed"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">Cloud Admin</span>
-                                        <div class="timeline-bar" style="left: 49%; width: 12%;" data-state="completed"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">HPC Intern</span>
-                                        <div class="timeline-bar" style="left: 50%; width: 3%;" data-state="completed"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">HPC Student</span>
-                                        <div class="timeline-bar" style="left: 53%; width: 10%;" data-state="completed"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">CE I</span>
-                                        <div class="timeline-bar" style="left: 62%; width: 12%;" data-state="completed"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">IS Coordinator</span>
-                                        <div class="timeline-bar" style="left: 62%; width: 38%;" data-state="running"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">CE (Current)</span>
-                                        <div class="timeline-bar" style="left: 75%; width: 25%;" data-state="running"></div>
-                                    </div>
-                                    <div class="timeline-row">
-                                        <span class="timeline-row-label">M.S. UT Austin</span>
-                                        <div class="timeline-bar" style="left: 90%; width: 10%;" data-state="running"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </section>
 
             <!-- ==================== SKILLS DASHBOARD ==================== -->
-            <section class="dashboard" id="dashboard-skills">
+            <section class="dashboard" id="dashboard-skills" aria-labelledby="skills-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title">Skills &amp; Technologies</h1>
+                    <h1 class="dashboard-title" id="skills-title" tabindex="-1"><span class="section-index">03 /</span> Skills &amp; Technologies</h1>
                     <div class="dashboard-actions">
-                        <span class="status-badge status-online"><span class="status-led"></span> nvidia-smi &amp;&amp; module avail</span>
+                        <span class="status-badge status-online"><span class="status-led"></span> module avail</span>
                     </div>
                 </div>
 
                 <div class="panel-grid">
-                    <!-- nvidia-smi panel -->
-                    <div class="panel panel-full">
-                        <div class="panel-header">
-                            <h2 class="panel-title">GPU Utilization</h2>
-                            <span class="panel-subtitle">nvidia-smi</span>
-                        </div>
-                        <div class="panel-body">
-                            <pre class="nvidia-smi-output">+-----------------------------------------------------------------------------------------+
-| WALID-SMI 550.127       Driver Version: 550.127       CUDA Version: 12.4               |
-|-----------------------------------------+------------------------+----------------------+
-| Skill                                   | Proficiency            | Utilization          |
-|=========================================+========================+======================|
-| Python                                  | Expert                 |<span class="gpu-bar" data-pct="95"> ███████████████████ </span>95% |
-| C/C++                                   | Advanced               |<span class="gpu-bar" data-pct="80"> ████████████████    </span>80% |
-| Rust                                    | Intermediate           |<span class="gpu-bar" data-pct="55"> ███████████         </span>55% |
-| Go                                      | Intermediate           |<span class="gpu-bar" data-pct="50"> ██████████          </span>50% |
-| Bash/Shell                              | Expert                 |<span class="gpu-bar" data-pct="92"> ██████████████████  </span>92% |
-| JavaScript/React                        | Advanced               |<span class="gpu-bar" data-pct="70"> ██████████████      </span>70% |
-| Java                                    | Advanced               |<span class="gpu-bar" data-pct="75"> ███████████████     </span>75% |
-|-----------------------------------------+------------------------+----------------------|
-| Slurm/LSF                               | Expert                 |<span class="gpu-bar" data-pct="95"> ███████████████████ </span>95% |
-| MPI/OpenMP/CUDA                          | Advanced               |<span class="gpu-bar" data-pct="82"> ████████████████    </span>82% |
-| Prometheus/Grafana                       | Expert                 |<span class="gpu-bar" data-pct="90"> ██████████████████  </span>90% |
-| Docker/K8s/Apptainer                     | Advanced               |<span class="gpu-bar" data-pct="80"> ████████████████    </span>80% |
-| MLOps/Deep Learning                      | Advanced               |<span class="gpu-bar" data-pct="78"> ████████████████    </span>78% |
-| AI Agents/LLMs                           | Advanced               |<span class="gpu-bar" data-pct="85"> █████████████████   </span>85% |
-| CryoSPARC/Cryo-EM                       | Expert                 |<span class="gpu-bar" data-pct="90"> ██████████████████  </span>90% |
-+-----------------------------------------------------------------------------------------+</pre>
-                        </div>
-                    </div>
-
                     <!-- Module List -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
@@ -617,33 +493,33 @@
                         </div>
                         <div class="panel-body module-list">
                             <div class="module-group">
-                                <h4 class="module-group-title">--- /opt/languages ---</h4>
+                                <h4 class="module-group-title">~/languages</h4>
                                 <div class="module-items">
-                                    <span>python/3.x</span><span>c-cpp/gcc</span><span>rust/stable</span><span>go/1.x</span><span>java/jdk</span><span>r/4.x</span><span>ruby/3.x</span><span>bash/5.x</span><span>javascript/es6</span><span>racket/8.x</span><span>csharp/dotnet</span>
+                                    <span>python</span><span>c-cpp</span><span>rust</span><span>go</span><span>java</span><span>r</span><span>ruby</span><span>bash</span><span>javascript</span><span>racket</span><span>csharp</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">--- /opt/hpc ---</h4>
+                                <h4 class="module-group-title">~/hpc</h4>
                                 <div class="module-items">
-                                    <span>slurm/23.x</span><span>lsf/10.x</span><span>openmpi/4.x</span><span>openmp/5.x</span><span>cuda/12.x</span><span>ondemand/3.x</span><span>modules/5.x</span>
+                                    <span>slurm</span><span>lsf</span><span>openmpi</span><span>openmp</span><span>cuda</span><span>ondemand</span><span>modules</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">--- /opt/devops ---</h4>
+                                <h4 class="module-group-title">~/devops</h4>
                                 <div class="module-items">
-                                    <span>prometheus/2.x</span><span>grafana/10.x</span><span>docker/25.x</span><span>kubernetes/1.x</span><span>apptainer/1.x</span><span>singularity/3.x</span><span>conda/24.x</span><span>gcp-sdk/latest</span>
+                                    <span>prometheus</span><span>grafana</span><span>docker</span><span>kubernetes</span><span>apptainer</span><span>singularity</span><span>conda</span><span>gcp-sdk</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">--- /opt/ml ---</h4>
+                                <h4 class="module-group-title">~/ml</h4>
                                 <div class="module-items">
-                                    <span>pytorch/2.x</span><span>transformers/latest</span><span>jupyter/lab</span><span>mlops-toolkit/1.0</span><span>alphafold/2.x</span><span>cryosparc/4.x</span>
+                                    <span>pytorch</span><span>transformers</span><span>jupyter</span><span>mlops-toolkit</span><span>alphafold</span><span>cryosparc</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">--- /opt/editors ---</h4>
+                                <h4 class="module-group-title">~/editors</h4>
                                 <div class="module-items">
-                                    <span>vim/9.x</span><span>emacs/29.x</span><span>vscode/latest</span><span>cursor/latest</span><span>intellij/2024</span><span>rstudio/latest</span>
+                                    <span>vim</span><span>emacs</span><span>vscode</span><span>cursor</span><span>intellij</span><span>rstudio</span>
                                 </div>
                             </div>
                         </div>
@@ -674,7 +550,7 @@
                         <div class="panel-body cert-panel">
                             <div class="cert-badge">
                                 <div class="cert-icon">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+                                    <svg aria-hidden="true" focusable="false" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
                                 </div>
                                 <div class="cert-info">
                                     <h4>NVIDIA Certified Associate</h4>
@@ -707,19 +583,19 @@
             </section>
 
             <!-- ==================== EDUCATION DASHBOARD ==================== -->
-            <section class="dashboard" id="dashboard-education">
+            <section class="dashboard" id="dashboard-education" aria-labelledby="education-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title">Education</h1>
+                    <h1 class="dashboard-title" id="education-title" tabindex="-1"><span class="section-index">04 /</span> Education</h1>
                     <div class="dashboard-actions">
                         <span class="status-badge status-online"><span class="status-led"></span> /var/log/education</span>
                     </div>
                 </div>
 
                 <div class="panel-grid">
-                    <!-- System Log -->
+                    <!-- education log -->
                     <div class="panel panel-full">
                         <div class="panel-header">
-                            <h2 class="panel-title">System Log</h2>
+                            <h2 class="panel-title">education log</h2>
                             <span class="panel-subtitle">journalctl -u education --no-pager</span>
                         </div>
                         <div class="panel-body syslog-panel">
@@ -788,13 +664,13 @@
                         </div>
                         <div class="panel-body module-list">
                             <div class="module-group">
-                                <h4 class="module-group-title">--- UT Austin (Graduate) ---</h4>
+                                <h4 class="module-group-title">--- UT Austin (Graduate)</h4>
                                 <div class="module-items">
                                     <span>parallel_systems</span><span>deep_learning</span>
                                 </div>
                             </div>
                             <div class="module-group">
-                                <h4 class="module-group-title">--- Rhodes College (Undergraduate) ---</h4>
+                                <h4 class="module-group-title">--- Rhodes College (Undergraduate)</h4>
                                 <div class="module-items">
                                     <span>parallel_systems</span><span>distributed_systems</span><span>operating_systems</span><span>artificial_intelligence</span><span>automata_theory</span><span>computer_organization</span><span>programming_languages</span><span>data_structures_algorithms</span>
                                 </div>
@@ -826,9 +702,9 @@
             </section>
 
             <!-- ==================== RESEARCH DASHBOARD ==================== -->
-            <section class="dashboard" id="dashboard-research">
+            <section class="dashboard" id="dashboard-research" aria-labelledby="research-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title">Research</h1>
+                    <h1 class="dashboard-title" id="research-title" tabindex="-1"><span class="section-index">05 /</span> Research</h1>
                     <div class="dashboard-actions">
                         <span class="status-badge status-online"><span class="status-led"></span> Publications &amp; Data Analysis</span>
                     </div>
@@ -875,18 +751,18 @@
                         </div>
                     </div>
 
-                    <!-- External Data Source -->
+                    <!-- research profile -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">External Data Source</h2>
+                            <h2 class="panel-title">research profile</h2>
                             <span class="panel-subtitle">curl -s https://ieeexplore.ieee.org</span>
                         </div>
                         <div class="panel-body">
                             <div class="datasource-card">
-                                <div class="datasource-status"><span class="status-led"></span> Connected</div>
+                                <div class="datasource-status">external profile ↗</div>
                                 <p class="datasource-url">ieeexplore.ieee.org/document/10342409</p>
                                 <a href="https://ieeexplore.ieee.org/document/10342409" target="_blank" rel="noopener" class="action-btn action-primary" style="margin-top: 16px;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                                     Read Full Paper
                                 </a>
                             </div>
@@ -896,55 +772,55 @@
             </section>
 
             <!-- ==================== PROJECTS DASHBOARD ==================== -->
-            <section class="dashboard" id="dashboard-projects">
+            <section class="dashboard" id="dashboard-projects" aria-labelledby="projects-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title">Projects</h1>
+                    <h1 class="dashboard-title" id="projects-title" tabindex="-1"><span class="section-index">06 /</span> Projects</h1>
                     <div class="dashboard-actions">
-                        <span class="status-badge status-online"><span class="status-led"></span> systemctl list-units --type=service</span>
+                        <span class="status-badge status-online"><span class="status-led"></span> ~/projects</span>
                     </div>
                 </div>
 
                 <div class="panel-grid">
-                    <!-- Running Services -->
+                    <!-- selected projects -->
                     <div class="panel panel-full">
                         <div class="panel-header">
-                            <h2 class="panel-title">Running Services</h2>
-                            <span class="panel-subtitle">docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"</span>
+                            <h2 class="panel-title">selected projects</h2>
+                            <span class="panel-subtitle">engineering / selected work</span>
                         </div>
                         <div class="panel-body">
                             <div class="service-grid">
-                                <div class="service-card">
-                                    <div class="service-status"><span class="status-led"></span> Active</div>
+                                <div class="service-card" id="project-mlops-toolkit">
+                                    <div class="service-status">project</div>
                                     <h4 class="service-name">mlops-toolkit</h4>
                                     <p class="service-desc">20,000-line MLOps Python package for low-code ML model training with comprehensive Jupyter notebooks</p>
                                     <div class="service-tags"><span>Python</span><span>MLOps</span><span>Jupyter</span></div>
                                 </div>
-                                <div class="service-card">
-                                    <div class="service-status"><span class="status-led"></span> Active</div>
+                                <div class="service-card" id="project-hpc-monitoring-stack">
+                                    <div class="service-status">project</div>
                                     <h4 class="service-name">hpc-monitoring-stack</h4>
                                     <p class="service-desc">Prometheus + Grafana monitoring infrastructure for CPU, GPU, and Slurm job-level metrics</p>
                                     <div class="service-tags"><span>Prometheus</span><span>Grafana</span><span>Slurm</span></div>
                                 </div>
-                                <div class="service-card">
-                                    <div class="service-status"><span class="status-led"></span> Active</div>
+                                <div class="service-card" id="project-ondemand-multi-cluster">
+                                    <div class="service-status">project</div>
                                     <h4 class="service-name">ondemand-multi-cluster</h4>
                                     <p class="service-desc">Open OnDemand deployment spanning 4 cluster environments with LSF and Slurm support</p>
                                     <div class="service-tags"><span>Ruby</span><span>Open OnDemand</span><span>HPC</span></div>
                                 </div>
-                                <div class="service-card">
-                                    <div class="service-status"><span class="status-led"></span> Active</div>
+                                <div class="service-card" id="project-cryosparc-fleet">
+                                    <div class="service-status">project</div>
                                     <h4 class="service-name">cryosparc-fleet</h4>
                                     <p class="service-desc">19 CryoSPARC instances with On-The-Fly processing pipeline for structural biology research</p>
                                     <div class="service-tags"><span>CryoSPARC</span><span>Cryo-EM</span><span>Pipeline</span></div>
                                 </div>
-                                <div class="service-card service-archived">
-                                    <div class="service-status service-status-archived"><span class="status-led-gray"></span> Archived</div>
+                                <div class="service-card service-archived" id="project-vr-patient-training">
+                                    <div class="service-status service-status-archived">archived</div>
                                     <h4 class="service-name">vr-patient-training</h4>
                                     <p class="service-desc">Unity + Meta SDK VR application for pediatric radiation oncology patient preparation</p>
                                     <div class="service-tags"><span>Unity</span><span>C#</span><span>VR</span></div>
                                 </div>
-                                <div class="service-card service-archived">
-                                    <div class="service-status service-status-archived"><span class="status-led-gray"></span> Archived</div>
+                                <div class="service-card service-archived" id="project-alphafold-api">
+                                    <div class="service-status service-status-archived">archived</div>
                                     <h4 class="service-name">alphafold-api</h4>
                                     <p class="service-desc">REST API endpoint for AlphaFold-based protein structure prediction on HPC</p>
                                     <div class="service-tags"><span>Python</span><span>REST</span><span>AlphaFold</span></div>
@@ -956,58 +832,39 @@
                     <!-- GitHub -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">Container Registry</h2>
+                            <h2 class="panel-title">source code</h2>
                             <span class="panel-subtitle">github.com/walidabualafia</span>
                         </div>
                         <div class="panel-body">
                             <div class="datasource-card">
-                                <div class="datasource-status"><span class="status-led"></span> Connected</div>
+                                <div class="datasource-status">external profile ↗</div>
                                 <p class="datasource-url">github.com/walidabualafia</p>
                                 <p class="datasource-note">Distributed systems, HPC tools, system-level programming, and more</p>
                                 <a href="https://github.com/walidabualafia" target="_blank" rel="noopener" class="action-btn action-primary" style="margin-top: 16px;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                                     View Repositories
                                 </a>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Build Pipeline -->
-                    <div class="panel panel-medium">
-                        <div class="panel-header">
-                            <h2 class="panel-title">Build Pipeline</h2>
-                            <span class="panel-subtitle">CI/CD Status</span>
-                        </div>
-                        <div class="panel-body">
-                            <div class="pipeline-stages">
-                                <div class="pipeline-stage stage-done"><span class="stage-icon">&#10003;</span> Research</div>
-                                <div class="pipeline-connector"></div>
-                                <div class="pipeline-stage stage-done"><span class="stage-icon">&#10003;</span> Prototype</div>
-                                <div class="pipeline-connector"></div>
-                                <div class="pipeline-stage stage-active"><span class="stage-icon-spin"></span> Build</div>
-                                <div class="pipeline-connector connector-pending"></div>
-                                <div class="pipeline-stage stage-pending"><span class="stage-icon">&#8230;</span> Deploy</div>
-                            </div>
-                            <p class="pipeline-note">More projects in development. Stay tuned.</p>
-                        </div>
-                    </div>
                 </div>
             </section>
 
             <!-- ==================== CONTACT DASHBOARD ==================== -->
-            <section class="dashboard" id="dashboard-contact">
+            <section class="dashboard" id="dashboard-contact" aria-labelledby="contact-title">
                 <div class="dashboard-header">
-                    <h1 class="dashboard-title">Contact</h1>
+                    <h1 class="dashboard-title" id="contact-title" tabindex="-1"><span class="section-index">07 /</span> Contact</h1>
                     <div class="dashboard-actions">
                         <span class="status-badge status-online"><span class="status-led"></span> ifconfig &amp;&amp; ping -c 1</span>
                     </div>
                 </div>
 
                 <div class="panel-grid">
-                    <!-- Network Interfaces -->
+                    <!-- get in touch -->
                     <div class="panel panel-full">
                         <div class="panel-header">
-                            <h2 class="panel-title">Network Interfaces</h2>
+                            <h2 class="panel-title">get in touch</h2>
                             <span class="panel-subtitle">ip addr show</span>
                         </div>
                         <div class="panel-body">
@@ -1015,7 +872,7 @@
                                 <a href="mailto:walid@utexas.edu" class="net-interface">
                                     <div class="net-if-header">
                                         <span class="net-if-name">eth0: email</span>
-                                        <span class="if-status if-up">UP</span>
+                                        <span class="if-status if-up" aria-hidden="true">↗</span>
                                     </div>
                                     <div class="net-if-body">
                                         <span class="net-if-addr">walid@utexas.edu</span>
@@ -1025,7 +882,7 @@
                                 <a href="https://github.com/walidabualafia" target="_blank" rel="noopener" class="net-interface">
                                     <div class="net-if-header">
                                         <span class="net-if-name">eth1: github</span>
-                                        <span class="if-status if-up">UP</span>
+                                        <span class="if-status if-up" aria-hidden="true">↗</span>
                                     </div>
                                     <div class="net-if-body">
                                         <span class="net-if-addr">github.com/walidabualafia</span>
@@ -1035,7 +892,7 @@
                                 <a href="https://www.linkedin.com/in/abualafia" target="_blank" rel="noopener" class="net-interface">
                                     <div class="net-if-header">
                                         <span class="net-if-name">eth2: linkedin</span>
-                                        <span class="if-status if-up">UP</span>
+                                        <span class="if-status if-up" aria-hidden="true">↗</span>
                                     </div>
                                     <div class="net-if-body">
                                         <span class="net-if-addr">linkedin.com/in/abualafia</span>
@@ -1046,42 +903,23 @@
                         </div>
                     </div>
 
-                    <!-- Connection Status -->
+                    <!-- curriculum vitae -->
                     <div class="panel panel-medium">
                         <div class="panel-header">
-                            <h2 class="panel-title">Connection Status</h2>
-                            <span class="panel-subtitle">health check</span>
-                        </div>
-                        <div class="panel-body">
-                            <div class="health-check">
-                                <div class="heartbeat-container">
-                                    <div class="heartbeat-line" id="heartbeat-line"></div>
-                                </div>
-                                <div class="health-status">
-                                    <span class="status-badge status-running"><span class="status-led"></span> Available for Opportunities</span>
-                                    <p class="health-note">Open to relocation &bull; Remote-friendly</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Download Artifacts -->
-                    <div class="panel panel-medium">
-                        <div class="panel-header">
-                            <h2 class="panel-title">Download Artifacts</h2>
+                            <h2 class="panel-title">curriculum vitae</h2>
                             <span class="panel-subtitle">build output</span>
                         </div>
                         <div class="panel-body">
                             <div class="artifact-card">
                                 <div class="artifact-icon">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    <svg aria-hidden="true" focusable="false" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                 </div>
                                 <div class="artifact-info">
                                     <h4>abualafia-curriculum-vitae.pdf</h4>
-                                    <p>Latest build &bull; 6 pages</p>
+                                    <p>curriculum vitae · pdf</p>
                                 </div>
                                 <a href="abualafia-curriculum-vitae.pdf" download class="action-btn action-primary">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    <svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                     Download
                                 </a>
                             </div>
@@ -1091,12 +929,12 @@
                     <!-- Location -->
                     <div class="panel panel-small">
                         <div class="panel-header">
-                            <h2 class="panel-title">Node Location</h2>
+                            <h2 class="panel-title">location</h2>
                             <span class="panel-subtitle">hostname --fqdn</span>
                         </div>
                         <div class="panel-body">
                             <div class="location-info">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                                 <div>
                                     <p class="location-primary">Memphis, TN</p>
                                     <p class="location-secondary">Open to Relocation</p>
@@ -1108,70 +946,62 @@
                 </div>
             </section>
 
+        <footer class="site-footer"><span>walid@portfolio:~$ <span class="footer-cursor" aria-hidden="true">▌</span></span><button type="button" id="shortcuts-btn">keyboard shortcuts <kbd>?</kbd></button><span>built with curiosity.</span></footer>
         </main><!-- /main-content -->
 
         <!-- TERMINAL MODAL -->
-        <div class="terminal-overlay" id="terminal-overlay">
+        <div class="terminal-overlay" id="terminal-overlay" role="dialog" aria-modal="true" aria-labelledby="terminal-title">
             <div class="terminal-modal">
                 <div class="terminal-header">
                     <div class="terminal-dots">
-                        <span class="dot dot-close" id="terminal-close"></span>
-                        <span class="dot dot-min"></span>
-                        <span class="dot dot-max"></span>
+                        <button type="button" class="terminal-close" id="terminal-close" aria-label="close terminal">×</button>
+
+
                     </div>
-                    <div class="terminal-title-bar">
+                    <div class="terminal-title-bar" id="terminal-title">
                         <span class="tt-user">walid</span><span class="tt-at">@</span><span class="tt-host">cluster</span><span class="tt-sep">:</span><span class="tt-path">~</span><span class="tt-dollar">$</span>
                     </div>
                 </div>
                 <div class="terminal-body" id="terminal-body">
-                    <div class="terminal-output" id="terminal-output">
+                    <div class="terminal-output" id="terminal-output" role="log" aria-live="polite" aria-relevant="additions">
                         <div class="terminal-welcome">
                             <pre class="terminal-ascii">
- __      __         _   _       _ 
+ __      __         _   _       _
  \ \    / /  __ _  | | (_)   __| |
   \ \/\/ /  / _` | | | | |  / _` |
    \_/\_/   \__,_| |_| |_|  \__,_|</pre>
-                            <p>Welcome to Walid's HPC Dashboard Terminal</p>
+                            <p>portfolio shell / a simulated playground</p>
                             <p>Type <span class="term-highlight">help</span> for available commands</p>
                         </div>
                     </div>
                     <div class="terminal-input-line">
                         <span class="terminal-prompt">visitor@cluster:~$</span>
-                        <input type="text" id="terminal-input" class="terminal-input" autocomplete="off" spellcheck="false" aria-label="Terminal input">
+                        <input type="text" id="terminal-input" class="terminal-input" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="send" spellcheck="false" aria-label="Terminal input">
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Keyboard Shortcuts Overlay -->
-        <div class="shortcuts-overlay" id="shortcuts-overlay">
+        <div class="shortcuts-overlay" id="shortcuts-overlay" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
             <div class="shortcuts-modal">
-                <h3>Keyboard Shortcuts</h3>
+                <h3 id="shortcuts-title">keyboard shortcuts</h3><button class="shortcuts-close" type="button" aria-label="close keyboard shortcuts">×</button>
                 <div class="shortcut-list">
                     <div class="shortcut-item"><kbd>t</kbd> <span>Open terminal</span></div>
                     <div class="shortcut-item"><kbd>1</kbd>-<kbd>7</kbd> <span>Navigate dashboards</span></div>
                     <div class="shortcut-item"><kbd>?</kbd> <span>Toggle this help</span></div>
                     <div class="shortcut-item"><kbd>Esc</kbd> <span>Close overlays</span></div>
                 </div>
-                <p class="shortcuts-dismiss">Press any key to dismiss</p>
+                <p class="shortcuts-dismiss">press esc to dismiss</p>
             </div>
         </div>
 
     </div><!-- /app-shell -->
 
-    <!-- noscript fallback -->
-    <noscript>
-        <div style="font-family: sans-serif; max-width: 800px; margin: 80px auto; padding: 20px; color: #d8d9da; background: #0b0c0e;">
-            <h1>Walid Abu Al-Afia</h1>
-            <p>Computational Engineer at St. Jude Children's Research Hospital | M.S. Computer Science at UT Austin</p>
-            <p>This interactive portfolio requires JavaScript. Please enable JavaScript or <a href="abualafia-curriculum-vitae.pdf" style="color: #00d4aa;">download my CV</a> directly.</p>
-        </div>
-    </noscript>
-
-    <script src="js/boot.js"></script>
+    <script src="js/dialogs.js"></script>
     <script src="js/router.js"></script>
     <script src="js/panels.js"></script>
-    <script src="js/charts.js"></script>
+    <script src="js/stack.js"></script>
     <script src="js/terminal.js"></script>
     <script src="js/eggs.js"></script>
     <script src="js/app.js"></script>

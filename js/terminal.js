@@ -42,10 +42,10 @@ const Terminal = (() => {
     }
 
     function resolvePath(inputPath) {
-        const raw = (inputPath || '').trim();
+        let raw = (inputPath || '').trim();
         if (!raw || raw === '.') return cwd;
         if (raw === '~') return HOME;
-        if (raw.startsWith('~/')) return normalizePath(HOME + raw.slice(1));
+        if (raw.startsWith('~/')) raw = HOME + raw.slice(1);
 
         const base = raw.startsWith('/') ? '' : cwd;
         const combined = normalizePath((base ? base + '/' : '/') + raw);
@@ -299,6 +299,10 @@ const Terminal = (() => {
             '  cat /var/log/boot.log',
         ].join('\n'));
 
+        ['about.txt', 'experience.txt', 'skills.txt', 'education.log', 'contact.vcf', 'resume.pdf'].forEach(name => fsFile(HOME + '/' + name, ''));
+        fsDir(HOME + '/projects', [...document.querySelectorAll('.service-name')].map(node => node.textContent + '.txt'));
+        document.querySelectorAll('.service-card').forEach(card => fsFile(HOME + '/projects/' + card.querySelector('.service-name').textContent + '.txt', portfolioText('#' + card.id)));
+
         // Treasure hunt (dotfiles + small trail of hints)
         fsFile('/etc/.cluster_vault', [
             '# vault: do not commit real secrets here',
@@ -330,6 +334,17 @@ const Terminal = (() => {
         ].join('\n'));
     }
 
+    function portfolioText(selector) {
+        const source = document.querySelector(selector);
+        if (!source) return 'content unavailable';
+        const clone = source.cloneNode(true);
+        clone.querySelectorAll('.panel-subtitle, .dashboard-actions, .section-index, .squeue-header, .job-stdout-header, .hero-actions, .terminal-launch').forEach(node => node.remove());
+        clone.querySelectorAll('br').forEach(node => node.replaceWith(' '));
+        clone.querySelectorAll('h1,h2,h3,h4,p,li,.sq-col,.module-group-title,.module-items span,.role-row,.event-entry,.panel-header,.stat-label,.stat-body,.syslog-entry,.interface-row,.service-tags,.net-if-header,.net-if-body').forEach(node => node.append('\n'));
+        return clone.textContent.split('\n').map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+    }
+    function portfolioOutput(selector) { return escapeHtml(portfolioText(selector)); }
+
     const commands = {
         help: () => `<span class="term-bold">Available commands:</span>
 
@@ -346,127 +361,36 @@ const Terminal = (() => {
   <span class="term-success">projects</span>     - view projects
   <span class="term-success">research</span>     - publications
   <span class="term-success">contact</span>      - get in touch
+  <span class="term-success">goto</span>         - open a page (try: goto projects)
   <span class="term-success">resume</span>       - download CV
   <span class="term-success">clear</span>        - clear terminal
   <span class="term-success">help</span>         - this message
 
 <span class="term-info">HPC commands:</span>
   <span class="term-success">squeue</span>       - show job queue
-  <span class="term-success">nvidia-smi</span>   - GPU utilization
+  <span class="term-success">nvidia-smi</span>   - portfolio compute scope
   <span class="term-success">module avail</span> - available modules
   <span class="term-success">sinfo</span>        - cluster info
   <span class="term-success">neofetch</span>     - system info
-  <span class="term-success">htop</span>         - process list
+  <span class="term-success">htop</span>         - portfolio roles
 
 <span class="term-muted">treasure hunt:</span> try <span class="term-success">cd /</span> then <span class="term-success">ls</span>, and check <span class="term-success">/etc</span> + <span class="term-success">/var/log</span>`,
 
-        about: () => `<span class="term-success">$ whoami</span>
-
-Computational Engineer @ St. Jude Children's Research Hospital
-M.S. Computer Science @ University of Texas at Austin (Expected Dec 2028)
-
-From Amman, Jordan | Based in Memphis, TN
-B.S. Computer Science - Rhodes College (2023) - Magna Cum Laude
-NVIDIA Certified Associate: AI Infrastructure and Operations (2025)
-
-I architect HPC systems, MLOps pipelines, and AI infrastructure
-that empower researchers to push the boundaries of pediatric cancer research.
-
-Fluent in Arabic & English | Working proficiency in Spanish & French`,
-
-        experience: () => `<span class="term-success">$ cat experience.txt</span>
-
-<span class="term-bold">Computational Engineer</span>
-St. Jude Children's Research Hospital | May 2024 - Present
-  > Leads AI infrastructure adoption across all HPC clusters
-  > Architected 20,000-line MLOps Python package for researchers
-  > Expanded Open OnDemand to multi-cluster deployment (4 envs)
-  > Sole resource for 19 CryoSPARC instances
-  > Conducted 30 PB data migration to imaging storage
-
-<span class="term-bold">Computational Engineer I</span>
-St. Jude Children's Research Hospital | May 2023 - May 2024
-  > Built Open OnDemand for 20,000+ core cluster
-  > Authored interactive applications (Maestro, VMD, Scipion)
-  > Taught seminars on HPC programming tools
-
-<span class="term-bold">HPC Engineering Student/Intern</span>
-St. Jude Children's Research Hospital | Jun 2022 - May 2023
-  > Built Prometheus + Grafana metrics infrastructure
-  > Developed VR training app for pediatric patients
-  > Deployed AlphaFold-based protein prediction API`,
-
-        skills: () => `<span class="term-success">$ ls -la skills/</span>
-
-<span class="term-bold">Languages:</span>
-  Python, C/C++, Rust, Go, Java, R, Ruby, Bash, JavaScript,
-  HTML/CSS, React.js, Racket, C#
-
-<span class="term-bold">HPC & Parallel Computing:</span>
-  Slurm, LSF, Open OnDemand, MPI, OpenMP, CUDA, GPU Optimization,
-  SPMD Programming, Data Distribution, Environment Modules, RHEL
-
-<span class="term-bold">DevOps & Cloud:</span>
-  Prometheus, Grafana, Docker, Kubernetes, Apptainer, Singularity,
-  GCP, Conda, VNC, SSO/OneLogin, Shell Scripting
-
-<span class="term-bold">ML, AI & Scientific Computing:</span>
-  Transformers, CNNs, LSTMs, Federated Learning, Contrastive Learning,
-  MLOps, Deep Learning, AI Agents, Jupyter, AlphaFold, CryoSPARC
-
-<span class="term-bold">Focus Areas:</span>
-  Parallel Systems, Distributed Systems, Compiler Design,
-  Systems Programming, Scientific Computing, HRI, VR/AR`,
-
-        education: () => `<span class="term-success">$ cat /var/log/education</span>
-
-<span class="term-bold">M.S. Computer Science</span>
-University of Texas at Austin | Aug 2025 - Dec 2028
-  GPA: 4.0 | Focus: Parallel Systems, Deep Learning
-
-<span class="term-bold">B.S. Computer Science</span>
-Rhodes College | 2019 - 2023
-  GPA: 3.87, Magna Cum Laude
-  Joseph Reeves Hyde Award, Jack U. Russell Award
-  Upsilon Pi Epsilon, Theta Alpha Kappa
-
-<span class="term-bold">Certifications:</span>
-  NVIDIA Certified Associate: AI Infrastructure & Operations (2025)`,
-
-        projects: () => `<span class="term-success">$ docker ps --format "table {{.Names}}\\t{{.Status}}"</span>
-
-NAMES                    STATUS
-mlops-toolkit            Up (active)
-hpc-monitoring-stack     Up (active)
-ondemand-multi-cluster   Up (active)
-cryosparc-fleet          Up (active)
-vr-patient-training      Exited (archived)
-alphafold-api            Exited (archived)
-
-<span class="term-info">View projects:</span> <a href="https://github.com/walidabualafia" target="_blank">github.com/walidabualafia</a>`,
-
-        research: () => `<span class="term-success">$ SELECT * FROM publications;</span>
-
-<span class="term-bold">IEEE/RSJ IROS 2023</span> | Detroit, MI, USA
-"Development and Evaluation of Exploratory Experiences to
- Facilitate Reasoning About Robotic Systems"
-
-Authors: S. Balali, M. Hudspeth, I. Afflerbach, H. Helgesen,
-         J. McCurry, <span class="term-success">W. Abu Al-Afia</span> et al.
-
-DOI: 10.1109/IROS55552.2023.10342409
-Keywords: HRI, Navigation, Object Detection, Explainable AI
-
-<a href="https://ieeexplore.ieee.org/document/10342409" target="_blank">Read paper on IEEE Xplore</a>`,
-
-        contact: () => `<span class="term-success">$ ip addr show</span>
-
-<span class="term-bold">eth0: email</span>     [UP]  <a href="mailto:walid@utexas.edu">walid@utexas.edu</a>
-<span class="term-bold">eth1: github</span>    [UP]  <a href="https://github.com/walidabualafia" target="_blank">github.com/walidabualafia</a>
-<span class="term-bold">eth2: linkedin</span>  [UP]  <a href="https://www.linkedin.com/in/abualafia" target="_blank">linkedin.com/in/abualafia</a>
-
-<span class="term-info">Location:</span>  Memphis, TN (Open to Relocation)
-<span class="term-muted">Fastest response via email or LinkedIn</span>`,
+        about: () => portfolioOutput('#profile'),
+        experience: () => portfolioOutput('#dashboard-experience'),
+        skills: () => portfolioOutput('#dashboard-skills'),
+        education: () => portfolioOutput('#dashboard-education'),
+        projects: () => portfolioOutput('#dashboard-projects'),
+        research: () => portfolioOutput('#dashboard-research'),
+        contact: () => portfolioOutput('#dashboard-contact'),
+        echo: args => escapeHtml(args || ''),
+        goto: args => {
+            const page = args.toLowerCase();
+            if (!Router.pages.includes(page)) return '<span class="term-error">unknown page. try: goto projects</span>';
+            Router.navigateTo(page);
+            closeTerminal();
+            return '';
+        },
 
         resume: () => {
             // Trigger download
@@ -480,106 +404,13 @@ Downloading resume... <span class="term-success">done</span>
 <span class="term-muted">If download didn't start:</span> <a href="abualafia-curriculum-vitae.pdf" download>click here</a>`;
         },
 
-        squeue: () => `<span class="term-success">$ squeue -u walid --format="%.8i %.12P %.30j %.8T %.20M %.6D"</span>
-
-  JOBID    PARTITION   NAME                           STATE    TIME                 NODES
-  100006   st-jude     computational_engineer          <span class="term-success">RUNNING</span>  May 2024 - Present   6
-  100005   st-jude     is_internship_coordinator       <span class="term-success">RUNNING</span>  May 2023 - Present   1
-  100004   st-jude     computational_engineer_i         <span class="term-muted">COMPLTD</span>  May 2023 - May 2024  4
-  100003   st-jude     hpc_engineering_student          <span class="term-muted">COMPLTD</span>  Sep 2022 - May 2023  2
-  100002   st-jude     hpc_research_intern              <span class="term-muted">COMPLTD</span>  Jun 2022 - Aug 2022  1
-  100001   rhodes      cs_tutor_and_admin               <span class="term-muted">COMPLTD</span>  Aug 2020 - May 2023  1
-  100000   intrasoft   data_science_intern              <span class="term-muted">COMPLTD</span>  Jun 2018 - Aug 2018  1`,
-
-        'nvidia-smi': () => `<span class="term-success">$ nvidia-smi</span>
-
-+-----------------------------------------------------------------------------------------+
-| WALID-SMI 550.127       Driver Version: 550.127       CUDA Version: 12.4               |
-|-----------------------------------------+------------------------+----------------------+
-| Skill                                   | Proficiency            | Utilization          |
-|=========================================+========================+======================|
-| Python                                  | Expert                 | <span class="term-success">███████████████████</span>  95% |
-| C/C++                                   | Advanced               | <span class="term-success">████████████████</span>     80% |
-| Bash/Shell                              | Expert                 | <span class="term-success">██████████████████</span>   92% |
-| Slurm/LSF                               | Expert                 | <span class="term-success">███████████████████</span>  95% |
-| Prometheus/Grafana                       | Expert                 | <span class="term-success">██████████████████</span>   90% |
-| AI Agents/LLMs                           | Advanced               | <span class="term-success">█████████████████</span>    85% |
-| MPI/OpenMP/CUDA                          | Advanced               | <span class="term-success">████████████████</span>     82% |
-| CryoSPARC/Cryo-EM                       | Expert                 | <span class="term-success">██████████████████</span>   90% |
-+-----------------------------------------------------------------------------------------+`,
-
-        'module avail': () => `<span class="term-success">$ module avail</span>
-
---- /opt/languages ---
-python/3.x    c-cpp/gcc    rust/stable    go/1.x    java/jdk    r/4.x
-ruby/3.x      bash/5.x     javascript/es6 racket/8.x csharp/dotnet
-
---- /opt/hpc ---
-slurm/23.x    lsf/10.x     openmpi/4.x   openmp/5.x   cuda/12.x
-ondemand/3.x  modules/5.x
-
---- /opt/devops ---
-prometheus/2.x  grafana/10.x  docker/25.x   kubernetes/1.x
-apptainer/1.x   singularity/3.x  conda/24.x  gcp-sdk/latest
-
---- /opt/ml ---
-pytorch/2.x     transformers/latest  jupyter/lab  mlops-toolkit/1.0
-alphafold/2.x   cryosparc/4.x
-
---- /opt/editors ---
-vim/9.x  emacs/29.x  vscode/latest  cursor/latest  intellij/2024`,
-
-        sinfo: () => `<span class="term-success">$ sinfo</span>
-
-PARTITION   AVAIL   NODES   STATE    CPUS    GPUS
-main-hpc    up      200+    mixed    55,000+ 2,500+
-scce-gdpr   up      40      idle     *       *
-model-train up      30      alloc    *       *
-colocation  up      20      mixed    *       *
-cryo-em     up      19      alloc    *       *
-dev         up      10      idle     *       *
-
-<span class="term-muted">Total: 6 cluster environments | 30 PB storage</span>`,
-
-        neofetch: () => `
-<span class="term-success"> __      __         _   _       _</span>        visitor@cluster
-<span class="term-success"> \\ \\    / /  __ _  | | (_)   __| |</span>       ---------------
-<span class="term-success">  \\ \\/\\/ /  / _\` | | | | |  / _\` |</span>       <span class="term-bold">OS:</span> HPC Dashboard v4.0
-<span class="term-success">   \\_/\\_/   \\__,_| |_| |_|  \\__,_|</span>       <span class="term-bold">Host:</span> GitHub Pages
-                                        <span class="term-bold">Kernel:</span> Vanilla JS
-                                        <span class="term-bold">Shell:</span> Interactive Terminal
-                                        <span class="term-bold">CPU:</span> 55,000+ cores
-                                        <span class="term-bold">GPU:</span> 2,500+ (NVIDIA)
-                                        <span class="term-bold">Memory:</span> 30 PB managed
-                                        <span class="term-bold">Uptime:</span> Since June 2022
-                                        <span class="term-bold">Theme:</span> Grafana Dark`,
-
-        htop: () => `<span class="term-success">$ htop</span>
-
-  PID  USER    PR   NI  VIRT   RES  %CPU  %MEM  COMMAND
-    1  walid   20    0  HPC    100%  95%   90%   computational_engineering
-    2  walid   20    0  OOD    100%  80%   75%   open_ondemand_admin
-    3  walid   20    0  ML     100%  85%   80%   mlops_development
-    4  walid   20    0  MON    100%  90%   70%   prometheus_grafana
-    5  walid   20    0  BIO    100%  88%   85%   cryosparc_admin
-    6  walid   20    0  AI     100%  82%   78%   ai_agent_infrastructure
-    7  walid   20    0  EDU    100%  95%   90%   ms_cs_utaustin
-    8  walid   20    0  HR     100%  70%   60%   internship_coordination
-
-<span class="term-muted">Tasks: 8 running | Load average: very high | Uptime: 3+ years</span>`,
-
-        'cat /etc/motd': () => `
- ╔══════════════════════════════════════════════════╗
- ║                                                  ║
- ║   Welcome to Walid's HPC Dashboard               ║
- ║   Computational Engineer @ St. Jude              ║
- ║   M.S. CS @ UT Austin                             ║
- ║                                                  ║
- ║   55,000+ cores | 2,500+ GPUs | 6 clusters      ║
- ║                                                  ║
- ║   Type 'help' for available commands             ║
- ║                                                  ║
- ╚══════════════════════════════════════════════════╝`,
+        squeue: () => portfolioOutput('#dashboard-experience'),
+        'nvidia-smi': () => '<span class="term-muted">portfolio scope / not live telemetry</span>\n\n' + portfolioOutput('.metrics-grid'),
+        'module avail': () => portfolioOutput('.module-list'),
+        sinfo: () => portfolioOutput('.metrics-grid'),
+        neofetch: () => '<span class="term-success">walid@portfolio:~$</span>\n\n' + portfolioOutput('#profile') + '\n\n<span class="term-muted">shell: simulated · stack: html / css / javascript</span>',
+        htop: () => '<span class="term-muted">portfolio roles / not live processes</span>\n\n' + portfolioOutput('.overview-details .panel:first-child'),
+        'cat /etc/motd': () => "welcome to the portfolio shell.\nthis is a simulated playground. type help to explore.",
 
         // Filesystem helpers (simulated)
         pwd: () => `${cwd}`,
@@ -693,7 +524,7 @@ dev         up      10      idle     *       *
                 return `<span class="term-error">cat: ${escapeHtml(targetArg)}: Is a directory</span>`;
             }
 
-            return node.content;
+            return escapeHtml(node.content);
         },
     };
 
@@ -752,20 +583,14 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
 <span class="term-muted">Hint: try the 'about' command to learn about Walid</span>`,
 
 
-        uname: () => `HPC Dashboard v4.0 (Grafana Edition)`,
+        uname: () => 'portfolio shell / simulated unix environment',
 
-        'uname -a': () => `HPCDash 4.0.0 walid-cluster #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux`,
+        'uname -a': () => 'portfolio shell / html + css + javascript / simulated unix environment',
 
-        uptime: () => {
-            const start = new Date('2022-06-01');
-            const now = new Date();
-            const days = Math.floor((now - start) / (1000 * 60 * 60 * 24));
-            return `up ${days} days, load average: very high, very high, very high`;
-        },
+        uptime: () => `page session: ${Math.floor(performance.now() / 1000)} seconds`,
 
         date: () => new Date().toString(),
 
-        echo: (args) => args || '',
 
 
         exit: () => {
@@ -797,39 +622,22 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
         }
 
         // Prefer multiword commands (e.g., \"module avail\")
-        if (twoWord && commands[twoWord]) {
+        if (twoWord && Object.hasOwn(commands, twoWord)) {
             const handler = commands[twoWord];
             const argStr = trimmed.slice((parts[0] + ' ' + parts[1]).length).trim();
             const result = typeof handler === 'function' ? handler(argStr) : handler;
             if (result) addOutput(result);
-        } else if (commands[cmd1]) {
+        } else if (Object.hasOwn(commands, cmd1)) {
             const handler = commands[cmd1];
             const result = typeof handler === 'function' ? handler(restArgs) : handler;
             if (result) addOutput(result);
-        } else if (easterEggs[lower]) {
+        } else if (Object.hasOwn(easterEggs, lower)) {
             const handler = easterEggs[lower];
-            const result = typeof handler === 'function' ? handler() : handler;
+            const result = typeof handler === 'function' ? handler(restArgs) : handler;
             if (result) addOutput(result);
-        } else if (lower.startsWith('echo ')) {
-            addOutput(escapeHtml(trimmed.slice(5)));
-        }
-        // Navigate commands
-        else if (lower === 'goto overview' || lower === 'cd overview') {
-            Router.navigateTo('overview');
-            closeTerminal();
-            addOutput('<span class="term-success">Navigating to Overview...</span>');
-        } else if (lower === 'goto experience' || lower === 'cd experience') {
-            Router.navigateTo('experience');
-            closeTerminal();
-            addOutput('<span class="term-success">Navigating to Experience...</span>');
-        } else if (lower === 'goto skills' || lower === 'cd skills') {
-            Router.navigateTo('skills');
-            closeTerminal();
-            addOutput('<span class="term-success">Navigating to Skills...</span>');
-        } else if (lower === 'goto contact' || lower === 'cd contact') {
-            Router.navigateTo('contact');
-            closeTerminal();
-            addOutput('<span class="term-success">Navigating to Contact...</span>');
+        } else if (Object.hasOwn(easterEggs, cmd1)) {
+            const result = easterEggs[cmd1](restArgs);
+            if (result) addOutput(result);
         }
         // Unknown
         else {
@@ -852,6 +660,7 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
         div.className = 'term-output';
         div.innerHTML = html;
         output.appendChild(div);
+        while (output.childElementCount > 200) output.firstElementChild.remove();
     }
 
     function clearTerminal() {
@@ -873,12 +682,12 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
     }
 
     function openTerminal() {
-        overlay.classList.add('visible');
-        setTimeout(() => input.focus(), 100);
+        Router.closeMore();
+        Dialogs.open(overlay, input);
     }
 
     function closeTerminal() {
-        overlay.classList.remove('visible');
+        if (overlay.classList.contains('visible')) Dialogs.close();
     }
 
     function autocomplete(partial) {
@@ -909,10 +718,14 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
 
         // Input handling
         input.addEventListener('keydown', (e) => {
+            if (e.isComposing) return;
+            if (e.ctrlKey && e.key === 'l') { e.preventDefault(); clearTerminal(); return; }
+            if (e.ctrlKey && e.key === 'c') { e.preventDefault(); input.value = ''; return; }
             if (e.key === 'Enter') {
                 const cmd = input.value;
                 if (cmd.trim()) {
                     commandHistory.push(cmd);
+                    if (commandHistory.length > 100) commandHistory.shift();
                     historyIndex = commandHistory.length;
                     executeCommand(cmd);
                 }
@@ -932,7 +745,7 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
                     historyIndex = commandHistory.length;
                     input.value = '';
                 }
-            } else if (e.key === 'Tab') {
+            } else if (e.key === 'Tab' && !e.shiftKey && input.value.trim()) {
                 e.preventDefault();
                 if (input.value.trim()) {
                     autocomplete(input.value.trim().toLowerCase());
@@ -941,7 +754,13 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
         });
 
         // Focus input on body click
-        body.addEventListener('click', () => input.focus());
+        body.addEventListener('click', event => {
+            if (!event.target.closest('a,button') && !window.getSelection()?.toString()) input.focus();
+        });
+
+        window.visualViewport?.addEventListener('resize', () => {
+            if (overlay.classList.contains('visible')) requestAnimationFrame(scrollToBottom);
+        });
 
         // Close button
         const closeBtn = document.getElementById('terminal-close');
@@ -957,9 +776,10 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
         const sideBtn = document.getElementById('sidebar-terminal-btn');
         const mobileBtn = document.getElementById('mobile-terminal-btn');
 
+        document.querySelectorAll('[data-open-terminal]').forEach(button => button.addEventListener('click', openTerminal));
         if (topBtn) topBtn.addEventListener('click', openTerminal);
         if (sideBtn) sideBtn.addEventListener('click', (e) => { e.preventDefault(); openTerminal(); });
-        if (mobileBtn) mobileBtn.addEventListener('click', (e) => { e.preventDefault(); openTerminal(); document.getElementById('mobile-more-menu').classList.remove('visible'); });
+        if (mobileBtn) mobileBtn.addEventListener('click', (e) => { e.preventDefault(); openTerminal(); Router.closeMore(); });
 
         // Escape to close
         document.addEventListener('keydown', (e) => {

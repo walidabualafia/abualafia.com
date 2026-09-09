@@ -1,135 +1,64 @@
-/* ===================================
-   HPC Dashboard - Theme & Foundation
-   Grafana-inspired dark monitoring UI
-   =================================== */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
+/* Shared tokens. One accent, quiet surfaces, readable contrast. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
 :root {
-    /* Core palette */
-    --bg-primary: #0b0c0e;
-    --bg-secondary: #111217;
-    --bg-panel: #181b1f;
-    --bg-panel-hover: #1e2127;
-    --bg-input: #0e1012;
-
-    /* Borders */
-    --border: #2c3235;
-    --border-hover: #3d4145;
-    --border-active: #00d4aa;
-
-    /* Accent colors */
-    --green: #00d4aa;
-    --green-dim: rgba(0, 212, 170, 0.15);
-    --green-glow: rgba(0, 212, 170, 0.25);
-    --blue: #3274d9;
-    --blue-dim: rgba(50, 116, 217, 0.15);
-    --orange: #ff9830;
-    --orange-dim: rgba(255, 152, 48, 0.15);
-    --red: #f2495c;
-    --red-dim: rgba(242, 73, 92, 0.15);
-    --yellow: #fade2a;
-    --purple: #8a6bc1;
-
-    /* Text */
-    --text-primary: #d8d9da;
-    --text-secondary: #8e8e8e;
-    --text-muted: #5a5e66;
-    --text-bright: #ffffff;
-
-    /* Typography */
+    color-scheme: dark;
+    --bg-primary: #0b100e;
+    --bg-secondary: #0e1411;
+    --bg-panel: #111814;
+    --bg-panel-hover: #17201b;
+    --bg-input: #0b100e;
+    --border: #28332c;
+    --border-hover: #485c4e;
+    --border-active: #b5f4cf;
+    --green: #b5f4cf;
+    --green-dim: #b5f4cf0c;
+    --green-glow: #b5f4cf20;
+    --blue: #a6c7b2;
+    --blue-dim: #a6c7b210;
+    --orange: #d7c799;
+    --orange-dim: #d7c79910;
+    --red: #f2a49a;
+    --red-dim: #f2a49a10;
+    --yellow: #d7c799;
+    --purple: #c8bed5;
+    --text-primary: #e4eae5;
+    --text-secondary: #a9b5ad;
+    --text-muted: #899a8f;
+    --text-bright: #f2f5ef;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', 'Monaco', 'Consolas', monospace;
-
-    /* Sizing */
-    --topbar-h: 56px;
-    --sidebar-w: 56px;
-    --sidebar-w-expanded: 200px;
-    --mobile-nav-h: 60px;
-
-    /* Transitions */
-    --t-fast: 0.15s ease;
-    --t-base: 0.25s ease;
-    --t-slow: 0.4s ease;
-
-    /* Shadows */
-    --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-modal: 0 16px 64px rgba(0, 0, 0, 0.6);
+    --font-mono: 'JetBrains Mono', 'Monaco', 'Consolas', monospace;
+    --topbar-h: 68px;
+    --sidebar-w: 72px;
+    --sidebar-w-expanded: 208px;
+    --mobile-nav-h: 68px;
+    --t-fast: 0.16s ease;
+    --t-base: 0.24s ease;
+    --shadow-panel: none;
+    --shadow-modal: 0 24px 100px #0008;
 }
-
-html {
-    scroll-behavior: smooth;
-    font-size: 14px;
+html { font-size: 14px; scroll-behavior: smooth; }
+body { font-family: var(--font-sans); background: var(--bg-primary); color: var(--text-primary); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+a { color: var(--green); text-decoration: none; transition: color var(--t-fast); }
+a:hover { color: var(--text-bright); }
+img { display: block; max-width: 100%; }
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:disabled { cursor: default; }
+pre, code, kbd { font-family: var(--font-mono); }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+[tabindex='-1']:focus:not(:focus-visible) { outline: none; }
+::selection { background: #b5f4cf30; color: var(--text-bright); }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+.skip-link { position: fixed; top: -100px; left: 16px; z-index: 1000; padding: 12px 20px; background: var(--green); color: var(--bg-primary); }
+.skip-link:focus { top: 10px; }
+/* Lowercase is presentation only: source names, credentials, URLs and commands retain their case. */
+.topbar, .sidebar, .mobile-nav, .mobile-more-menu, .main-content, .shortcuts-modal { text-transform: lowercase; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    html { scroll-behavior: auto; }
 }
-
-body {
-    font-family: var(--font-sans);
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow: hidden;
-    height: 100vh;
-}
-
-a {
-    color: var(--green);
-    text-decoration: none;
-    transition: color var(--t-fast);
-}
-
-a:hover {
-    color: var(--text-bright);
-}
-
-img {
-    display: block;
-    max-width: 100%;
-}
-
-button {
-    font-family: var(--font-sans);
-    cursor: pointer;
-}
-
-pre, code {
-    font-family: var(--font-mono);
-}
-
-::selection {
-    background: var(--green-dim);
-    color: var(--green);
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-}
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-::-webkit-scrollbar-thumb {
-    background: var(--border);
-    border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: var(--border-hover);
-}
-
-/* Utility */
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-}
+button { text-transform: inherit; }
