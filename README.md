@@ -50,6 +50,8 @@ Replace `abualafia-curriculum-vitae.pdf` to update the downloadable CV. `profile
 
 The architecture walkthrough is illustrative, not a live cluster connection. Metrics are static portfolio claims, not telemetry. Motion stops when a visitor leaves the overview or hides the tab; reduced-motion users receive the entire trace as text. Content and work-history details remain readable without JavaScript.
 
+The terminal's `squeue`, `sinfo`, and `nvidia-smi` commands use dedicated, labeled example snapshots in `js/terminal.js`. They follow Slurm's default columns and NVIDIA's R550-style GPU/process layout. These fictional jobs and nodes are separate from portfolio claims. Slurm views support `-p`/`--partition`, `-h`/`--noheader`, and (for `squeue`) `-u`/`--user`; `--help` lists the supported subset. Wide output preserves spaces and scrolls horizontally, including with the keyboard when focused.
+
 ## Favicon
 
 The generated mint `w` is used in the browser tab and header. See `assets/icons/README.md` for the generation prompt and source. `favicon.ico` includes 16, 32 and 48px variants; dedicated PNGs provide browser and Apple touch icons. The old SVG favicon was removed.

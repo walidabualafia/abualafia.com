@@ -345,6 +345,101 @@ const Terminal = (() => {
     }
     function portfolioOutput(selector) { return escapeHtml(portfolioText(selector)); }
 
+    // Illustrative snapshots, independent of the portfolio's career/metric cards.
+    // Slurm defaults: https://slurm.schedmd.com/{squeue,sinfo}.html
+    const sampleJobs = [
+        ['100042', 'gpu', 'train', 'walid', 'PD', '0:00', '1', '(Resources)'],
+        ['100041', 'main-hpc', 'rnaseq', 'visitor', 'PD', '0:00', '2', '(Priority)'],
+        ['100040', 'gpu', 'finetune', 'walid', 'R', '2:34:18', '1', 'gpu01'],
+        ['100039', 'main-hpc', 'align', 'visitor', 'R', '1-04:12:09', '4', 'cpu[001-004]'],
+        ['100038', 'main-hpc', 'assemble', 'walid', 'R', '6:08:42', '2', 'cpu[005-006]'],
+    ];
+    const samplePartitions = [
+        ['main-hpc*', 'up', 'infinite', '6', 'alloc', 'cpu[001-006]'],
+        ['main-hpc*', 'up', 'infinite', '10', 'idle', 'cpu[007-016]'],
+        ['gpu', 'up', '2-00:00:00', '1', 'alloc', 'gpu01'],
+        ['gpu', 'up', '2-00:00:00', '1', 'drain', 'gpu02'],
+    ];
+
+    function fixedTable(rows, widths, rightAligned = []) {
+        return rows.map(row => row.map((value, i) => {
+            const text = String(value);
+            return rightAligned.includes(i) ? text.padStart(widths[i] || 0) : text.padEnd(widths[i] || 0);
+        }).join(' ').trimEnd()).join('\n');
+    }
+
+    function snapshotOutput(text, label) {
+        return `<div class="term-snapshot-note">Simulated snapshot · ${escapeHtml(label)}</div>` +
+            `<pre class="term-screen" tabindex="0" role="region" aria-label="${escapeHtml(label)}">${escapeHtml(text)}</pre>`;
+    }
+
+    function slurmOutput(command, args) {
+        const isQueue = command === 'squeue';
+        let rows = isQueue ? sampleJobs : samplePartitions;
+        let noHeader = false;
+        const tokens = args ? args.split(/\s+/) : [];
+        for (let i = 0; i < tokens.length; i++) {
+            const [flag, inlineValue] = tokens[i].split('=');
+            if (flag === '--help') {
+                return escapeHtml(`Usage: ${command} [-h] [-p partition]${isQueue ? ' [-u user]' : ''}\n\nSimulated shell: only these options are supported.\n  -h, --noheader    Omit column headings\n  -p, --partition   Filter by partition${isQueue ? '\n  -u, --user        Filter by user' : ''}`);
+            }
+            if (flag === '-h' || flag === '--noheader') { noHeader = true; continue; }
+            const userFilter = isQueue && (flag === '-u' || flag === '--user');
+            if (userFilter || flag === '-p' || flag === '--partition') {
+                const value = inlineValue ?? tokens[++i];
+                if (!value || value.startsWith('-')) return `<span class="term-error">${command}: option ${escapeHtml(flag)} requires an argument</span>`;
+                const values = value.split(',');
+                rows = rows.filter(row => values.includes(row[userFilter ? 3 : isQueue ? 1 : 0].replace(/\*$/, '')));
+            } else {
+                return `<span class="term-error">${command}: unsupported option: ${escapeHtml(tokens[i])}\nTry '${command} --help' for supported options.</span>`;
+            }
+        }
+        const header = isQueue
+            ? ['JOBID', 'PARTITION', 'NAME', 'USER', 'ST', 'TIME', 'NODES', 'NODELIST(REASON)']
+            : ['PARTITION', 'AVAIL', 'TIMELIMIT', 'NODES', 'STATE', 'NODELIST'];
+        const widths = isQueue ? [18, 9, 8, 8, 2, 10, 6, 0] : [9, 5, 10, 6, 6, 0];
+        return snapshotOutput(fixedTable(noHeader ? rows : [header, ...rows], widths,
+            isQueue ? [0, 1, 2, 3, 4, 5, 6] : [2, 3, 4]), `${command} · example cluster`);
+    }
+
+    function nvidiaOutput(args) {
+        if (args) return '<span class="term-error">nvidia-smi: this simulated shell supports the default view only. Try: nvidia-smi</span>';
+        // R550-style layout: 91 characters, including borders. These values are
+        // a fixed example of gpu01, not measurements of the visitor's hardware.
+        const border = '+' + '-'.repeat(89) + '+';
+        const divider = '+' + [41, 24, 22].map(width => '-'.repeat(width)).join('+') + '+';
+        const fullRow = text => '| ' + text.padEnd(87) + ' |';
+        const gpuRow = (a, b, c) => '| ' + a.padEnd(39) + ' | ' + b.padEnd(22) + ' | ' + c.padStart(20) + ' |';
+        const lines = [
+            'Wed Sep  9 12:34:56 2026',
+            border,
+            fullRow('NVIDIA-SMI 550.54.15              Driver Version: 550.54.15      CUDA Version: 12.4'),
+            '|' + divider.slice(1),
+            gpuRow('GPU  Name                 Persistence-M', 'Bus-Id          Disp.A', 'Volatile Uncorr. ECC'),
+            gpuRow('Fan  Temp   Perf          Pwr:Usage/Cap', '          Memory-Usage', 'GPU-Util  Compute M.'),
+            gpuRow('', '', 'MIG M.'),
+            '|' + [41, 24, 22].map(width => '='.repeat(width)).join('+') + '|',
+            gpuRow('  0  NVIDIA A100-SXM4-80GB           On', '  00000000:31:00.0 Off', '0'),
+            gpuRow('N/A   63C    P0            286W / 400W', '  40960MiB / 81920MiB', '96%      Default'),
+            gpuRow('', '', 'Disabled'),
+            divider,
+            gpuRow('  1  NVIDIA A100-SXM4-80GB           On', '  00000000:4B:00.0 Off', '0'),
+            gpuRow('N/A   61C    P0            274W / 400W', '  40960MiB / 81920MiB', '94%      Default'),
+            gpuRow('', '', 'Disabled'),
+            divider,
+            '',
+            border,
+            fullRow('Processes:'),
+            fullRow(' GPU   GI   CI        PID   Type   Process name                              GPU Memory'),
+            fullRow('       ID   ID                                                               Usage'),
+            '|' + '='.repeat(89) + '|',
+            fullRow('   0   N/A  N/A     28419      C   python                                      40956MiB'),
+            fullRow('   1   N/A  N/A     28420      C   python                                      40956MiB'),
+            border,
+        ];
+        return snapshotOutput(lines.join('\n'), 'nvidia-smi · gpu01');
+    }
+
     const commands = {
         help: () => `<span class="term-bold">Available commands:</span>
 
@@ -367,10 +462,10 @@ const Terminal = (() => {
   <span class="term-success">help</span>         - this message
 
 <span class="term-info">HPC commands:</span>
-  <span class="term-success">squeue</span>       - show job queue
-  <span class="term-success">nvidia-smi</span>   - portfolio compute scope
+  <span class="term-success">squeue</span>       - sample Slurm queue (try: squeue -u walid)
+  <span class="term-success">nvidia-smi</span>   - sample GPU status and processes
   <span class="term-success">module avail</span> - available modules
-  <span class="term-success">sinfo</span>        - cluster info
+  <span class="term-success">sinfo</span>        - sample partitions (try: sinfo -p gpu)
   <span class="term-success">neofetch</span>     - system info
   <span class="term-success">htop</span>         - portfolio roles
 
@@ -404,10 +499,10 @@ Downloading resume... <span class="term-success">done</span>
 <span class="term-muted">If download didn't start:</span> <a href="abualafia-curriculum-vitae.pdf" download>click here</a>`;
         },
 
-        squeue: () => portfolioOutput('#dashboard-experience'),
-        'nvidia-smi': () => '<span class="term-muted">portfolio scope / not live telemetry</span>\n\n' + portfolioOutput('.metrics-grid'),
+        squeue: args => slurmOutput('squeue', args),
+        'nvidia-smi': args => nvidiaOutput(args),
         'module avail': () => portfolioOutput('.module-list'),
-        sinfo: () => portfolioOutput('.metrics-grid'),
+        sinfo: args => slurmOutput('sinfo', args),
         neofetch: () => '<span class="term-success">walid@portfolio:~$</span>\n\n' + portfolioOutput('#profile') + '\n\n<span class="term-muted">shell: simulated · stack: html / css / javascript</span>',
         htop: () => '<span class="term-muted">portfolio roles / not live processes</span>\n\n' + portfolioOutput('.overview-details .panel:first-child'),
         'cat /etc/motd': () => "welcome to the portfolio shell.\nthis is a simulated playground. type help to explore.",
@@ -755,7 +850,7 @@ ACCESS GRANTED: Welcome to Olympus Mons Base 🚀
 
         // Focus input on body click
         body.addEventListener('click', event => {
-            if (!event.target.closest('a,button') && !window.getSelection()?.toString()) input.focus();
+            if (!event.target.closest('a,button,.term-screen') && !window.getSelection()?.toString()) input.focus();
         });
 
         window.visualViewport?.addEventListener('resize', () => {

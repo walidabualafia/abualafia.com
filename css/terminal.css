@@ -19,7 +19,7 @@
 
 .terminal-modal {
     width: 100%;
-    max-width: 820px;
+    max-width: 1000px;
     max-height: 80vh;
     background: #0a0b0d;
     border: 1px solid var(--border);
@@ -153,6 +153,32 @@
 .term-output a:hover {
     text-decoration: underline;
 }
+
+/* Keep CLI columns intact; only the output scrolls on smaller viewports. */
+.term-snapshot-note {
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: normal;
+    margin-bottom: 8px;
+}
+.term-screen {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 2px 0 10px;
+    color: var(--text-primary);
+    font: inherit;
+    line-height: 1.4;
+    font-variant-ligatures: none;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: pre;
+    word-break: normal;
+    overflow-wrap: normal;
+    tab-size: 8;
+}
+.term-screen:focus-visible { outline-offset: 2px; }
 
 .term-error {
     color: var(--red);
