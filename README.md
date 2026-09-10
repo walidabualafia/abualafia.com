@@ -24,14 +24,18 @@ Open `http://127.0.0.1:8765`. The existing GitHub Pages / custom-domain setup is
 | Education and awards | `#dashboard-education` |
 | Publications | `#dashboard-research` |
 | Project descriptions and tags | `#dashboard-projects` |
-| Email, social links, location and CV | `#dashboard-contact` |
+| Email, social links, location and resume | `#dashboard-contact` |
 | Search/social descriptions and Person structured data | `<head>` |
 
-When changing a role, update its overview summary, detailed work-history entry, and search/social metadata together. Keep projected graduation dates marked as expected. The existing numerical claims and credentials were retained from the original portfolio; they were not independently verified.
+When changing a role, update its overview summary, detailed work-history entry, and search/social metadata together. Keep projected graduation dates marked as expected. The September 2026 content refresh uses the supplied AI infrastructure resume and the owner's corrections. Other retained portfolio claims have not been independently verified.
 
-Keep `id` attributes stable: links such as `#/experience/job-ce2` and `#/projects/project-mlops-toolkit` open a specific entry. The stack inspector reads project descriptions and the `#evidence-storage` work-history item directly. Its selectors and destinations live in `js/stack.js`. Update those mappings when replacing the featured work. The five-layer layout already accommodates compute, storage, orchestration, models, and software/tooling without requiring a visual redesign.
+The current title is **Computational Engineer II**. Production AI infrastructure, Pipeline Skill Zoo, MCP servers, and agent harness ownership establish the focus without announcing a promotion. Once a new role is official, update `#profile .identity-title`, `.overview-details`, work history, and the descriptions and Person `jobTitle` in `<head>` together; retain the previous role with its actual end date.
 
-Replace `abualafia-curriculum-vitae.pdf` to update the downloadable CV. `profile.png` is the portrait. Public links and the terminal download use those same files.
+Migration figures are **45 PB over 8 months**, within the 11 months preceding September 2026. Keep the metric, milestone, and `#evidence-storage` synchronized; the exact start and completion months were not supplied. CryoSPARC is **28 instances** in both work history and projects. NVIDIA certification is dated June 2025, and Ansible is labeled self-study.
+
+Keep `id` attributes stable: links such as `#/experience/job-ce2` and `#/projects/project-mlops-toolkit` open a specific entry. The stack inspector reads project descriptions and the `#evidence-storage` work-history item directly. Software & tools features `#project-pipeline-skill-zoo`; models & workflows features `#project-mlops-toolkit`. Its selectors and destinations live in `js/stack.js`. Update those mappings when replacing the featured work. The five-layer layout already accommodates compute, storage, orchestration, models, and software/tooling without requiring a visual redesign.
+
+Replace `abualafia-curriculum-vitae.pdf` to update the downloadable resume. The existing public URL is retained for compatibility; links save the file as `abualafia-resume.pdf`. The September 2026 replacement is an unchanged copy of the supplied resume. Update the simulated `resume.pdf` byte size in `js/terminal.js` when replacing it; the terminal regression check verifies it against the actual PDF. `profile.png` is the portrait. Public links and the terminal download use those same files.
 
 ## Implementation
 
@@ -50,7 +54,21 @@ Replace `abualafia-curriculum-vitae.pdf` to update the downloadable CV. `profile
 
 The architecture walkthrough is illustrative, not a live cluster connection. Metrics are static portfolio claims, not telemetry. Motion stops when a visitor leaves the overview or hides the tab; reduced-motion users receive the entire trace as text. Content and work-history details remain readable without JavaScript.
 
-The terminal's `squeue`, `sinfo`, and `nvidia-smi` commands use dedicated, labeled example snapshots in `js/terminal.js`. They follow Slurm's default columns and NVIDIA's R550-style GPU/process layout. These fictional jobs and nodes are separate from portfolio claims. Slurm views support `-p`/`--partition`, `-h`/`--noheader`, and (for `squeue`) `-u`/`--user`; `--help` lists the supported subset. Wide output preserves spaces and scrolls horizontally, including with the keyboard when focused.
+The terminal uses command-specific text renderers. Biography, career, education, projects, research, and contact output read the same source content as the pages. Project text files use the same formatter as `projects`, and `contact.vcf` contains a vCard.
+
+`module avail` follows [Lmod's catalog conventions](https://lmod.readthedocs.io/en/latest/010_user.html), with versioned modulefiles, aligned columns, and loaded/default markers. `module list`, `load`, `unload`, `purge`, name filtering, and terse listings operate on session-local state. Module versions are illustrative, not a St. Jude software inventory.
+
+`neofetch` uses a [custom ASCII logo and information fields](https://github.com/dylanaraps/neofetch), separating the simulated workstation from the actual portfolio profile. `htop` shows CPU/memory meters and [process-viewer columns](https://htop.dev/screenshots.html), with sample MLOps, AlphaFold, CryoSPARC, monitoring, and data-migration workloads. It is a static, labeled snapshot with user/PID filters, not an interactive process manager. `uname`, `uptime`, and `/proc` share the same fictional host model; `date` uses the visitor's actual clock.
+
+`squeue`, `sinfo`, and `nvidia-smi` retain labeled example snapshots, Slurm's default columns, and NVIDIA's R550-style GPU/process layout. Slurm supports partition/user filtering and omitted headers. Wide command output preserves spaces and scrolls horizontally, including with the keyboard when focused.
+
+`ls` supports long listings, hidden files, readable sizes, and one-column output. `cat` handles multiple files, line numbers, and quoted filenames. The filesystem is read-only; shell pipelines, a full Bash environment, and real editors are not emulated. Commands with options document their supported subset through `--help` or `module help`. The existing playful easter eggs remain.
+
+Run the dependency-free terminal regression checks with:
+
+```sh
+node --test tests/terminal.test.cjs
+```
 
 ## Favicon
 
@@ -65,7 +83,7 @@ The generated mint `w` is used in the browser tab and header. See `assets/icons/
 - Open the shell with `t`; test `about`, `goto projects`, `echo`, command history, Tab completion and the filesystem hunt.
 - Verify Tab/Shift+Tab remain inside dialogs, Escape closes them, and focus returns to the opener.
 - Start/stop the trace; check reduced motion and background-tab cancellation.
-- Disable JavaScript and check that content and the CV are accessible.
+- Disable JavaScript and check that content and the resume are accessible.
 - Check local asset/download links and the browser console.
 
 The `legacy/` directory preserves earlier portfolio versions and is not loaded by this site.

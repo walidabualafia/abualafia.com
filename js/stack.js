@@ -4,8 +4,8 @@ const Stack = (() => {
         compute: { source: '.metrics-grid', route: 'experience/job-ce2', label: 'Explore experience', stage: '01 / allocate compute' },
         storage: { source: '#evidence-storage', route: 'experience/job-ce2', label: 'Explore experience', stage: '02 / move the data' },
         orchestration: { source: '#project-ondemand-multi-cluster .service-desc', route: 'projects/project-ondemand-multi-cluster', label: 'Explore project', stage: '03 / schedule the workload' },
-        models: { source: '#project-alphafold-api .service-desc', route: 'projects/project-alphafold-api', label: 'Explore project', stage: '04 / run the model' },
-        tools: { source: '#project-mlops-toolkit .service-desc', route: 'projects/project-mlops-toolkit', label: 'Explore project', stage: '05 / put it in someone’s hands' },
+        models: { source: '#project-mlops-toolkit .service-desc', route: 'projects/project-mlops-toolkit', label: 'Explore project', stage: '04 / train the model' },
+        tools: { source: '#project-pipeline-skill-zoo .service-desc', route: 'projects/project-pipeline-skill-zoo', label: 'Explore project', stage: '05 / run pipelines through the agent harness' },
     };
     let timer = null;
     let tracing = false;

@@ -113,7 +113,7 @@ const Terminal = (() => {
                 'TITLE:' + vcard(readText('#profile .identity-title')), 'ORG:' + vcard(readText('#profile .identity-org')),
                 'EMAIL;TYPE=INTERNET:' + email, 'URL:https://abualafia.com/', 'END:VCARD'].join('\n');
         }
-        if (path === '/proc/uptime') return `${sessionSeconds().toFixed(2)} ${(sessionSeconds() * 29.8).toFixed(2)}`;
+        if (path === '/proc/uptime') return `${systemSeconds().toFixed(2)} ${(systemSeconds() * 29.8).toFixed(2)}`;
         return fsGet(path)?.content || '';
     }
     function lsOutput(args) {
@@ -156,7 +156,7 @@ const Terminal = (() => {
             if (!hasPermission(target) || node?.mode === '----------') return commandError('cat', `${targetArg}: Permission denied`);
             if (!node) return commandError('cat', `${targetArg}: No such file or directory`);
             if (node.type !== 'file') return commandError('cat', `${targetArg}: Is a directory`);
-            if (target === HOME + '/resume.pdf') return '<span class="term-muted">Binary PDF. </span><a href="abualafia-curriculum-vitae.pdf" download>Download CV</a>';
+            if (target === HOME + '/resume.pdf') return '<span class="term-muted">Binary PDF. </span><a href="abualafia-curriculum-vitae.pdf" download="abualafia-resume.pdf">Download resume</a>';
             if (node.binary) return commandError('cat', `${targetArg}: binary preview unavailable in this simulated shell`);
             let text = fileContent(target);
             if (flags.has('-n')) text = text.split('\n').map(line => `${String(++lineNumber).padStart(6)}  ${line}`).join('\n');
@@ -174,12 +174,12 @@ const Terminal = (() => {
         return screenOutput([...values].filter(([flag]) => flags.has('-a') || flags.has(flag)).map(([, value]) => value).join(' '), 'uname', 'Simulated workstation');
     }
     function uptimeOutput(args) {
-        if (args === '--help') return screenOutput('Usage: uptime [-p]\n\n  -p  show uptime in a readable format\n\nUptime follows this browser session; load averages are illustrative.', 'uptime help');
+        if (args === '--help') return screenOutput('Usage: uptime [-p]\n\n  -p  show uptime in a readable format\n\nWorkstation uptime and load averages are illustrative.', 'uptime help');
         if (args && args !== '-p' && args !== '--pretty') return commandError('uptime', 'unsupported option; try uptime --help');
         const clock = new Date().toLocaleTimeString('en-GB', { hour12: false });
-        const elapsed = sessionSeconds();
-        const time = elapsed >= 3600 ? `${Math.floor(elapsed / 3600)}:${String(Math.floor(elapsed / 60) % 60).padStart(2, '0')}` : `${Math.floor(elapsed / 60)} min`;
-        return screenOutput(args ? 'up ' + uptimeText() : ` ${clock} up ${time},  1 user,  load average: ${sampleHost.load.replaceAll(' ', ', ')}`, 'uptime', 'Simulated workstation · uptime follows this browser session');
+        const elapsed = systemSeconds();
+        const time = elapsed >= 3600 ? `${Math.floor(elapsed / 86400)} days, ${Math.floor(elapsed / 3600) % 24}:${String(Math.floor(elapsed / 60) % 60).padStart(2, '0')}` : `${Math.floor(elapsed / 60)} min`;
+        return screenOutput(args ? 'up ' + uptimeText() : ` ${clock} up ${time},  1 user,  load average: ${sampleHost.load.replaceAll(' ', ', ')}`, 'uptime', 'Simulated workstation · uptime and load are illustrative');
     }
     function dateOutput(args) {
         if (args === '--help') return screenOutput('Usage: date [-u] [+FORMAT]\n\nSupports %Y %m %d %H %M %S %a %b %Z %F %T %% (read-only).', 'date help');
@@ -200,6 +200,8 @@ const Terminal = (() => {
         // Update input prompt
         const promptEl = document.querySelector('.terminal-input-line .terminal-prompt');
         if (promptEl) promptEl.textContent = `visitor@cluster:${formatPromptPath(cwd)}$`;
+        const titlePath = document.querySelector('.terminal-title-bar .tt-path');
+        if (titlePath) titlePath.textContent = formatPromptPath(cwd);
     }
 
     function fsInit() {
@@ -212,6 +214,7 @@ const Terminal = (() => {
         fsDir('/home/visitor', ['about.txt', 'experience.txt', 'skills.txt', 'education.log', 'contact.vcf', 'projects', 'resume.pdf', 'README']);
         fsDir('/proc', ['cpuinfo', 'meminfo', 'uptime', 'version']);
         fsDir('/root', ['.bashrc', '.profile', 'README']); // permission denied by default
+        ['.bashrc', '.profile', 'README'].forEach(name => fsFile('/root/' + name, ''));
         fsDir('/run', ['lock', 'systemd']);
         fsDir('/tmp', []);
         fsDir('/usr', ['bin', 'local', 'share']);
@@ -415,7 +418,7 @@ const Terminal = (() => {
 
         ['about.txt', 'experience.txt', 'skills.txt', 'education.log', 'contact.vcf', 'resume.pdf'].forEach(name => fsFile(HOME + '/' + name, ''));
         fsDir(HOME + '/projects', [...document.querySelectorAll('.service-name')].map(node => node.textContent + '.txt'));
-        document.querySelectorAll('.service-card').forEach(card => fsFile(HOME + '/projects/' + card.querySelector('.service-name').textContent + '.txt', portfolioText('#' + card.id)));
+        document.querySelectorAll('.service-card').forEach(card => fsFile(HOME + '/projects/' + card.querySelector('.service-name').textContent + '.txt', projectDocument(card)));
 
         // Fill out every advertised directory/file so ls, cd and cat agree.
         ['/lib', '/run/lock', '/run/systemd', '/usr/share', '/usr/local/bin', '/usr/local/share',
@@ -458,7 +461,7 @@ const Terminal = (() => {
                 fsGet(parent + '/' + name).mode = parent === '/dev' ? 'crw-rw-rw-' : '-rwxr-xr-x';
             });
         });
-        fsGet(HOME + '/resume.pdf').size = 97759;
+        fsGet(HOME + '/resume.pdf').size = 27677;
 
         // Treasure hunt (dotfiles + small trail of hints)
         fsFile('/etc/.cluster_vault', [
@@ -490,17 +493,6 @@ const Terminal = (() => {
             'If you enjoyed this, open the terminal and type: about',
         ].join('\n'));
     }
-
-    function portfolioText(selector) {
-        const source = document.querySelector(selector);
-        if (!source) return 'content unavailable';
-        const clone = source.cloneNode(true);
-        clone.querySelectorAll('.panel-subtitle, .dashboard-actions, .section-index, .squeue-header, .job-stdout-header, .hero-actions, .terminal-launch').forEach(node => node.remove());
-        clone.querySelectorAll('br').forEach(node => node.replaceWith(' '));
-        clone.querySelectorAll('h1,h2,h3,h4,p,li,.sq-col,.module-group-title,.module-items span,.role-row,.event-entry,.panel-header,.stat-label,.stat-body,.syslog-entry,.interface-row,.service-tags,.net-if-header,.net-if-body').forEach(node => node.append('\n'));
-        return clone.textContent.split('\n').map(line => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
-    }
-    function portfolioOutput(selector) { return escapeHtml(portfolioText(selector)); }
 
     // Illustrative snapshots, independent of the portfolio's career/metric cards.
     // Slurm defaults: https://slurm.schedmd.com/{squeue,sinfo}.html
@@ -602,18 +594,24 @@ const Terminal = (() => {
         name: 'cluster', os: 'Ubuntu 24.04.1 LTS', kernel: '6.8.0-52-generic',
         cpu: 'AMD EPYC 7313', cpus: 32, gpu: 'NVIDIA A100-SXM4-80GB',
         memory: 262144, usedMemory: 48234, swap: 8192, load: '2.41 2.09 1.83',
+        bootAge: 17 * 86400 + 4 * 3600 + 12 * 60,
     };
     const shellStarted = performance.now();
     const sessionSeconds = () => Math.floor((performance.now() - shellStarted) / 1000);
+    const systemSeconds = () => sampleHost.bootAge + sessionSeconds();
     function uptimeText() {
-        const seconds = sessionSeconds();
+        const seconds = systemSeconds();
         const days = Math.floor(seconds / 86400);
         const hours = Math.floor(seconds / 3600) % 24;
         const minutes = Math.floor(seconds / 60) % 60;
         return [days && `${days} days`, hours && `${hours} hours`, `${minutes} mins`].filter(Boolean).join(', ');
     }
     function readText(selector, root = document) {
-        return root.querySelector(selector)?.textContent.trim().replace(/\s+/g, ' ') || '';
+        const source = root.querySelector(selector);
+        if (!source) return '';
+        const clone = source.cloneNode ? source.cloneNode(true) : source;
+        clone.querySelectorAll('br').forEach(node => node.replaceWith(' '));
+        return clone.textContent.trim().replace(/\s+/g, ' ');
     }
     function wrapText(text, width = 78, indent = '') {
         const lines = []; let line = indent;
@@ -635,6 +633,11 @@ const Terminal = (() => {
     function commandError(command, message) {
         return `<span class="term-error">${escapeHtml(command + ': ' + message)}</span>`;
     }
+    function projectDocument(card) {
+        return [sectionTitle(readText('.service-name', card)), readText('.service-status', card), '',
+            wrapText(readText('.service-desc', card)), '',
+            'Stack: ' + [...card.querySelectorAll('.service-tags span')].map(tag => tag.textContent).join(' · ')].join('\n');
+    }
     function portfolioDocument(page) {
         const root = document.querySelector('#dashboard-' + page);
         if (page === 'about') {
@@ -651,11 +654,7 @@ const Terminal = (() => {
             }).join('\n\n');
         }
         if (page === 'projects') {
-            return [...root.querySelectorAll('.service-card')].map(card => [
-                sectionTitle(readText('.service-name', card)), readText('.service-status', card), '',
-                wrapText(readText('.service-desc', card)), '',
-                'Stack: ' + [...card.querySelectorAll('.service-tags span')].map(tag => tag.textContent).join(' · '),
-            ].join('\n')).join('\n\n');
+            return [...root.querySelectorAll('.service-card')].map(projectDocument).join('\n\n');
         }
         if (page === 'skills') {
             const groups = [...root.querySelectorAll('.module-group')].map(group => [
@@ -671,7 +670,10 @@ const Terminal = (() => {
         if (page === 'education') {
             const lines = [...root.querySelectorAll('.syslog-entry')].map(row => {
                 const date = readText('.syslog-time', row);
-                return (date ? '\n' : '') + wrapText((date ? date + '  |  ' : '') + readText('.syslog-msg', row));
+                const degree = readText('.syslog-msg strong', row);
+                const grade = readText('.syslog-status-ok', row);
+                const text = degree && grade ? [degree, grade].join(' · ') : readText('.syslog-msg', row);
+                return (date ? '\n' : '') + wrapText((date ? date + '  |  ' : '') + text);
             });
             const courses = [...root.querySelectorAll('.module-group')].map(group =>
                 readText('.module-group-title', group) + '\n' + wrapText([...group.querySelectorAll('.module-items span')].map(tag => tag.textContent).join(' · ')));
@@ -691,7 +693,7 @@ const Terminal = (() => {
             return [sectionTitle(readText('#profile .identity-name')), '',
                 ...[...root.querySelectorAll('.net-interface')].map(link => `${readText('.net-if-name', link).padEnd(12)} ${link.getAttribute('href').replace(/^mailto:/, '')}`), '',
                 readText('.location-primary', root), readText('.location-secondary', root), readText('.location-origin', root), '',
-                'CV: run resume to download the PDF.'].join('\n');
+                'Resume: run resume to download the PDF.'].join('\n');
         }
         return '';
     }
@@ -798,7 +800,7 @@ const Terminal = (() => {
             ['GPU', `2 × ${sampleHost.gpu}`], ['Memory', `${sampleHost.usedMemory}MiB / ${sampleHost.memory}MiB`],
             ['', ''], ['Name', readText('#profile .identity-name')],
             ['Role', readText('#profile .identity-title')], ['Org', readText('#profile .identity-org')],
-            ['Location', readText('.location-primary')], ['Focus', 'HPC · MLOps · AI infrastructure'],
+            ['Location', readText('.location-primary')], ['Focus', 'AI infrastructure · MCP · HPC'],
             ['Study', readText('.overview-details .role-row:last-child .role-name') + ' · ' + readText('.overview-details .role-row:last-child .role-org')],
         ];
         const info = [`visitor@${sampleHost.name}`, '─'.repeat(8 + sampleHost.name.length), ...details.map(([key, value]) => key ? `${key}: ${value}` : '')];
@@ -842,7 +844,7 @@ const Terminal = (() => {
         const lines = [
             meter('Avg', 2, '6.8%') + '   Tasks: 186, 642 thr; 4 running',
             meter('Mem', 4, '47.1G/256G') + `   Load average: ${sampleHost.load}`,
-            meter('Swp', 0, '0K/8.00G') + `   Uptime: ${uptimeText()}`,
+            meter('Swp', 0, '0K/8.00G') + `   Uptime: ${Math.floor(systemSeconds() / 86400)} days, ${[Math.floor(systemSeconds() / 3600) % 24, Math.floor(systemSeconds() / 60) % 60, systemSeconds() % 60].map(value => String(value).padStart(2, '0')).join(':')}`,
             '',
         ];
         const header = ['PID', 'USER', 'PRI', 'NI', 'VIRT', 'RES', 'SHR', 'S', 'CPU%', 'MEM%', 'TIME+', 'Command'];
@@ -866,7 +868,7 @@ const Terminal = (() => {
   <span class="term-success">echo</span>         - print text
   <span class="term-success">whoami</span>       - current user
   <span class="term-success">uname -a</span>     - sample system information
-  <span class="term-success">uptime</span>       - session uptime and sample load
+  <span class="term-success">uptime</span>       - sample workstation uptime and load
   <span class="term-success">date</span>         - current date and time
   <span class="term-success">exit</span>         - close terminal
 
@@ -878,7 +880,7 @@ const Terminal = (() => {
   <span class="term-success">research</span>     - publications
   <span class="term-success">contact</span>      - get in touch
   <span class="term-success">goto</span>         - open a page (try: goto projects)
-  <span class="term-success">resume</span>       - download CV
+  <span class="term-success">resume</span>       - download resume
   <span class="term-success">clear</span>        - clear terminal
   <span class="term-success">help</span>         - this message
 
@@ -920,10 +922,10 @@ const Terminal = (() => {
             // Trigger download
             const a = document.createElement('a');
             a.href = 'abualafia-curriculum-vitae.pdf';
-            a.download = '';
+            a.download = 'abualafia-resume.pdf';
             a.click();
-            return `<span class="term-success">CV download requested.</span>
-<span class="term-muted">If download didn't start:</span> <a href="abualafia-curriculum-vitae.pdf" download>click here</a>`;
+            return `<span class="term-success">Resume download requested.</span>
+<span class="term-muted">If download didn't start:</span> <a href="abualafia-curriculum-vitae.pdf" download="abualafia-resume.pdf">click here</a>`;
         },
 
         squeue: args => slurmOutput('squeue', args),
